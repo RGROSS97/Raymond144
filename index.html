@@ -1,2576 +1,397 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Raymond Gross — Architectural Designer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-  if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the Studio | Raymond Gross</title>
+<meta name="description" content="An interactive studio concept for Raymond Gross, technical designer and creative.">
 <style>
-  :root {
-    --ink: #1a1510;
-    --ink-mid: #4a3f35;
-    --ink-muted: #8a7a6e;
-    --ink-faint: #b8a898;
-    --paper: #1a1510;
-    --paper-mid: #2a2018;
-    --paper-dark: #3a3028;
-    --gold: #b17457;
-    --gold-light: #c4896a;
-    --cloth: #f9f7f0;
-    --cloth-mid: #eae5da;
-    --cloth-light: #ddd8cc;
-    --serif: 'Cormorant Garamond', 'DM Serif Display', Georgia, serif;
-    --mono: 'DM Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-  }
+:root{--ink:#252522;--soft:#77756d;--paper:#f5f3ef;--warm:#dfd2b8;--edge:#dcd7ce;--scene-image:url('desk.webp');--scene-filter:brightness(1);--hover-filter:brightness(1.055);--header:#f8f6f2;--muted:#6e6a60;--nav:#5b574e;--ambient:#a98f6d;--clock-glow:#ece4cf;--clock-background:#171816}
+html[data-mood="dusk"]{--ink:#f0e6d7;--soft:#b7a99a;--paper:#38302c;--edge:#5f5045;--header:#302925;--muted:#c3b4a2;--nav:#d9c9b8;--ambient:#f2b476;--scene-filter:brightness(.79) saturate(.86) sepia(.07);--hover-filter:brightness(.86) saturate(.86) sepia(.07)}
+html[data-mood="night"]{--ink:#f3eadc;--soft:#b4aea3;--paper:#151714;--edge:#343932;--header:#111410;--muted:#bdb9ab;--nav:#d2cfc3;--ambient:#ffc176;--scene-filter:brightness(.51) saturate(.73);--hover-filter:brightness(.57) saturate(.73);--clock-glow:#ffce8f;--clock-background:#0e1211}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);transition:background .8s,color .8s;font-family:Arial,Helvetica,sans-serif}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #ad8754;outline-offset:4px}
+header{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:19px clamp(20px,4.4vw,72px);border-bottom:1px solid var(--edge);position:relative;z-index:3;background:var(--header);transition:background .8s,border .8s}.brand{font-size:16px;letter-spacing:-.03em;font-weight:750;text-decoration:none;color:var(--ink);white-space:nowrap}.brand span{font-weight:400;color:var(--soft);margin-left:8px;letter-spacing:0;font-size:12px}.nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px)}.nav button{border:0;background:none;padding:8px 0;color:var(--nav);font-size:12px;font-weight:600;white-space:nowrap}.nav button:hover{color:var(--ink)}.frame{max-width:1680px;margin:auto;padding:0 clamp(12px,3vw,48px) 28px}.intro{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 0 20px;gap:20px}.intro h1{font-weight:400;font-size:clamp(27px,3.5vw,47px);letter-spacing:-.05em;margin:0 0 5px}.intro p{font-size:14px;line-height:1.5;color:var(--muted);margin:0}.hint{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}.hint span{width:7px;height:7px;border-radius:50%;background:var(--ambient);box-shadow:0 0 0 3px color-mix(in srgb,var(--ambient),transparent 75%)}
+.stage{max-width:min(100%,calc((100svh - 220px) * 1.5));container-type:inline-size;margin:0 auto;position:relative;background:#d7cdbd;overflow:hidden;isolation:isolate;box-shadow:0 16px 40px #4f46391e}.photo{display:block;width:100%;height:auto;user-select:none;pointer-events:none;filter:var(--scene-filter);transition:filter .8s ease,opacity .8s}
+.night-photo{position:absolute;inset:0;opacity:0;filter:brightness(1);width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .9s}
+html[data-mood="night"] .night-photo{opacity:1}html[data-mood="dusk"] .night-photo{opacity:.38}
+.clock-display{position:absolute;z-index:4;left:30.5%;top:26.05%;transform:translate(-50%,-50%);font-family:"Courier New",monospace;font-size:clamp(7px,1.65cqw,24px);background:transparent;color:var(--clock-glow);text-shadow:0 0 5px #ffc17688;font-weight:600;letter-spacing:-.035em;padding:.28em .4em;border-radius:2px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.05}
+.clock-display{left:30.47%;top:27.1%;height:2.25cqw;padding:0;display:flex;align-items:center;gap:.18cqw;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 .16cqw #ff3a2790);border-radius:0;color:#ff583d}
+html[data-mood="night"] .clock-display{left:30.6%;top:26.75%}html[data-mood="dusk"] .clock-display{top:26.95%}.led-digit{display:block;position:relative;width:.82cqw;height:1.44cqw;flex:none}.led-digit i{position:absolute;display:block;background:#401c16;opacity:.47;transition:none;clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}
+.led-digit i.on{background:#ff452e;opacity:1;box-shadow:0 0 .25cqw #ff4d36}
+.led-digit i:nth-child(1),.led-digit i:nth-child(4),.led-digit i:nth-child(7){left:10%;width:80%;height:12%}.led-digit i:nth-child(1){top:0}.led-digit i:nth-child(4){top:44%}.led-digit i:nth-child(7){bottom:0}
+.led-digit i:nth-child(2),.led-digit i:nth-child(3),.led-digit i:nth-child(5),.led-digit i:nth-child(6){width:17%;height:41%;clip-path:polygon(50% 0,100% 13%,100% 87%,50% 100%,0 87%,0 13%)}
+.led-digit i:nth-child(2){left:0;top:4%}.led-digit i:nth-child(3){right:0;top:4%}.led-digit i:nth-child(5){left:0;bottom:4%}.led-digit i:nth-child(6){right:0;bottom:4%}
+.led-colon{height:1.44cqw;width:.27cqw;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:.42cqw}.led-colon i{display:block;width:.20cqw;height:.20cqw;background:#ff452e;border-radius:20%}
+.led-period{font:600 .58cqw Arial,sans-serif;letter-spacing:.015em;align-self:flex-end;margin-left:.04cqw;margin-bottom:.15cqw}
+.mood-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.mood-button{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--edge);padding:7px 10px;background:transparent;color:var(--muted);border-radius:2px}.mood-button:hover{color:var(--ink)}
+.ambient-light{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .9s;mix-blend-mode:screen;background:radial-gradient(ellipse at 86% 10%,#ffca7b88 0%,#ffb85e45 12%,#eb98321b 30%, transparent 55%)}
+html[data-mood="night"] .ambient-light{opacity:.5}html[data-mood="dusk"] .ambient-light{opacity:.15}
+html[data-night-photo="true"] .ambient-light{display:none}html[data-night-photo="true"][data-mood="night"]{--scene-image:url('desk-night.webp');--hover-filter:brightness(1.065)}
+html[data-night-photo="true"][data-mood="night"] .object-layer.laptop.active{filter:brightness(1.12)}html[data-night-photo="true"][data-mood="night"] .object-layer.paper.active{filter:brightness(1.04)}.layer,.button-field,.label-field{position:absolute;inset:0;pointer-events:none}.button-field{z-index:5}.label-field{z-index:6}.object{position:absolute;inset:0;pointer-events:auto;border:0;background:transparent;color:transparent;padding:0;clip-path:polygon(var(--shape));-webkit-clip-path:polygon(var(--shape));outline:0}.object:focus-visible{background:#fff2}.object-layer{position:absolute;inset:0;clip-path:polygon(var(--shape));background-image:var(--scene-image);background-size:100% 100%;opacity:0;transition:opacity .28s ease,transform .28s cubic-bezier(.22,.7,.28,1),filter .28s ease;transform:translate(0,0);pointer-events:none}.object-layer.active{will-change:transform,filter;opacity:1;transform:translate(0,-.24%);filter:var(--hover-filter) drop-shadow(0 3px 4px #0003)}.object-layer.laptop.active{transform:none;filter:var(--hover-filter)}.object-layer.paper.active{transform:none;filter:var(--hover-filter)}.screen-glow{position:absolute;inset:0;clip-path:polygon(var(--screen));background:#d8eeff;mix-blend-mode:screen;opacity:0;pointer-events:none}.screen-glow.active{animation:screen .65s ease-out both}@keyframes screen{0%,18%,28%,38%{opacity:0}8%{opacity:.20}24%{opacity:.14}50%{opacity:.06}100%{opacity:.03}}
+.object-label{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,9px);opacity:0;transition:transform .22s ease,opacity .22s ease;display:flex;align-items:center;gap:9px;white-space:nowrap;color:#fff;font-size:clamp(10px,1vw,15px);font-weight:650;letter-spacing:.11em;line-height:1.35;padding:9px 13px;background:rgba(20,22,20,.83);backdrop-filter:blur(9px);border:1px solid #ffffff50;box-shadow:0 3px 18px #0004;border-radius:2px;text-shadow:0 0 9px #fff6}.object-label:before{content:'';width:5px;height:5px;background:#fff;box-shadow:0 0 9px #fff;border-radius:50%}.object-label.active{opacity:1;transform:translate(-50%,0)}
+.under{max-width:min(100%,calc((100svh - 220px) * 1.5));margin-left:auto;margin-right:auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:14px;margin-top:15px}.shortcut{font-weight:600;color:var(--muted)}.mobile-list{display:none}.mobile-list button{background:none;border:1px solid var(--edge);padding:15px;text-align:left;color:var(--ink);font-weight:600}
+dialog{border:0;background:var(--paper);padding:0;position:fixed;margin:0 0 0 auto;width:min(540px,100%);max-width:100%;height:100%;max-height:100%;inset:0 0 0 auto;color:var(--ink);box-shadow:-20px 0 80px #1a17154d;overflow:auto}dialog[open]{animation:drawer .3s ease-out}dialog::backdrop{background:#15140e75;backdrop-filter:blur(3px)}@keyframes drawer{from{transform:translateX(100%)}to{transform:translateX(0)}}.drawer-inner{min-height:100%;padding:34px 36px;display:flex;flex-direction:column;gap:20px}.drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.1em;font-weight:600;color:var(--muted)}.close{border:1px solid var(--edge);background:transparent;border-radius:50%;width:38px;height:38px;font-size:24px;line-height:1;color:var(--ink)}.drawer-photo{width:100%;height:190px;object-fit:cover;display:block}.drawer-inner h2{font-weight:400;font-size:42px;letter-spacing:-.06em;margin:0}.drawer-inner p{font-size:16px;line-height:1.65;margin:0;color:var(--muted)}.entries{border-top:1px solid var(--edge);margin:8px 0 0}.entry{padding:19px 0;border-bottom:1px solid var(--edge)}.entry strong{display:block;font-size:16px;margin-bottom:6px}.entry small{display:block;font-size:14px;line-height:1.55;color:var(--muted)}.footnote{font-size:12px!important;color:var(--muted)!important}.return{align-self:flex-start;background:transparent;color:var(--ink);border:none;border-bottom:1px solid #8e7c65;padding:8px 0;margin-top:auto}
+
+.render-display{position:absolute;z-index:3;left:48.1%;top:1.1%;width:27.1%;height:14.2%;clip-path:polygon(0 0,100% 0,92.8% 100%,3% 100%);background:transparent;pointer-events:none;overflow:hidden}
+.render-display img,.drawing-display img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .85s ease;display:block}
+.render-display img{object-fit:cover;filter:brightness(.88) saturate(.9)}.render-display img.show,.drawing-display img.show{opacity:1}
+.screen-sheen{position:absolute;inset:0;background:linear-gradient(120deg,#d8e7f015,transparent 45%,#0002 85%);pointer-events:none}
+html[data-mood="night"] .render-display img{filter:brightness(1.02) saturate(.95)}
+.render-display.flicker{animation:displayshine .6s ease-in-out}
+@keyframes displayshine{0%,17%,38%,100%{filter:brightness(1)}8%,27%{filter:brightness(.56)}46%{filter:brightness(1.2)}}
+.drawing-display{position:absolute;z-index:3;left:35.6%;top:51.8%;width:38.5%;height:26.8%;mix-blend-mode:multiply;pointer-events:none;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 84%,88% 84%,80% 87%,73% 94%,60% 98%,0 100%)}
+.drawing-display img{object-fit:contain;filter:saturate(.9);opacity:0}.drawing-display img.show{opacity:.8}
+html[data-mood="night"] .drawing-display img.show{opacity:.72}
+.object-layer.pens.active{animation:pens .65s ease-in-out both}@keyframes pens{0%,100%{transform:translate(0,0)}35%{transform:translate(0,-.32%) rotate(-.1deg)}70%{transform:translate(.13%,.18%) rotate(.07deg)}}
+.phone-display{position:absolute;left:4.1%;top:14.2%;width:5.3%;height:17.3%;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4%;color:#e9e6dc;text-align:center;font-size:1.25cqw;text-shadow:0 0 9px #fff5;background:linear-gradient(135deg,#172525,#22352f);border-radius:.4cqw}
+.phone-display small{font-size:.6cqw;letter-spacing:.04em}.phone-display.active{opacity:.95}.player-indicator{position:absolute;left:32.35%;top:32.4%;width:4.2%;font-size:.52cqw;letter-spacing:.02em;color:#c7e6bd;text-align:center;pointer-events:none;z-index:4;opacity:.85}
+.drawer-links{display:flex;flex-direction:column;gap:10px;margin-top:20px}.drawer-links a,.drawer-links button,.gallery-controls button,.player-controls button{color:var(--ink);text-decoration:none;border:1px solid var(--edge);background:transparent;padding:12px 15px;font-size:14px;text-align:left}.drawer-links a:hover,.gallery-controls button:hover,.player-controls button:hover{border-color:var(--muted)}.gallery-frame{margin-top:20px;background:color-mix(in srgb,var(--paper),#000 12%);min-height:180px;display:grid;place-items:center}.gallery-frame img{width:100%;max-height:420px;object-fit:contain;display:block}.gallery-controls{display:flex;align-items:center;gap:8px;margin:12px 0 0;justify-content:space-between}.gallery-controls button{padding:9px 12px}.gallery-caption{font-size:13px;color:var(--muted);text-align:center;line-height:1.45}.player-card{margin-top:22px;border:1px solid var(--edge);padding:20px}.player-card h3{margin:0;font-size:19px;font-weight:500}.player-card audio{width:100%;margin-top:10px}.player-controls{display:flex;gap:8px;margin-top:12px}.player-controls button{flex:1;text-align:center}.track-list{margin-top:14px}.track-list button{display:block;text-align:left;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--edge);width:100%;padding:10px 0}.track-list .selected{font-weight:700}.sound-upload{font-size:13px;display:block;margin:16px 0 4px;color:var(--muted)}.sound-upload input{display:block;max-width:100%;margin-top:9px;color:var(--ink)}.music-note{font-size:13px!important;margin-top:10px!important}
+
+
+/* Perspective-matched surfaces are projected onto the actual photograph. */
+.drawing-display,.render-display,.phone-display{left:0;top:0;transform-origin:0 0;clip-path:none}
+.drawing-display{z-index:3;overflow:hidden;mix-blend-mode:multiply}
+.drawing-display img.show{opacity:.91}
+html[data-mood="night"] .drawing-display img.show{opacity:.87}
+.render-display{z-index:3;overflow:hidden}
+.render-display img{filter:brightness(.91) saturate(.89) sepia(.07)}
+.phone-display{border-radius:6px}
+.foreground-plane{position:absolute;inset:0;z-index:4;pointer-events:none;background-position:0 0;background-size:100% 100%;background-repeat:no-repeat;}
+.foreground-plane.day{background-image:url('desk.webp');filter:var(--scene-filter);transition:filter .8s}
+.foreground-plane.night{background-image:none;opacity:0;transition:opacity .9s}
+html[data-night-photo="true"] .foreground-plane.night{background-image:url('desk-night.webp')}
+html[data-mood="night"] .foreground-plane.night{opacity:1}
+html[data-mood="dusk"] .foreground-plane.night{opacity:.38}
+.clock-display{left:36.8%;top:23.55%;transform:translate(-50%,-50%) rotate(-10deg);height:1.9cqw}
+html[data-mood="night"] .clock-display{left:36.8%;top:23.55%}
+html[data-mood="dusk"] .clock-display{left:36.8%;top:23.55%}
+.player-indicator{left:32.25%;top:32.1%;width:3.1%;transform:rotate(-10deg);font-size:.48cqw}
+.ambient-light{background:radial-gradient(ellipse at 82% 20%,#ffca7b88 0%,#ffb85e45 12%,#eb98321b 30%, transparent 55%)}
+
+@media(max-width:720px){header{padding:14px 18px;gap:12px}.brand span{display:none}.nav{gap:12px}.nav button{font-size:11px}.frame{padding:0 12px 22px}.intro{align-items:start;flex-direction:column;padding:22px 6px 15px;gap:9px}.intro p{font-size:13px}.hint{font-size:11px}.stage{min-height:0;max-width:100%}.mobile-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:15px 0 0}.under{font-size:10px;align-items:flex-start;max-width:100%}.under .shortcut{display:none}.drawer-inner{padding:24px}.drawer-inner h2{font-size:34px}.object-label{font-size:9px;padding:5px 6px;gap:4px}.object-label:before{width:3px;height:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Immersive studio: the photograph is the viewport, not a card within a page. */
+:root{--scene-ratio:1.7768331562167907;--chrome-fg:#fff9ef}
+html,body{width:100%;height:100%;overflow:hidden;background:#372719}
+.frame{width:100%;max-width:none;height:100%;margin:0;padding:0;position:relative}
+.scene-viewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y;outline:none;background:#39291d}
+.scene-viewport::-webkit-scrollbar{display:none}
+.stage{width:max(100vw,calc(100svh * var(--scene-ratio)));max-width:none;min-height:0;aspect-ratio:var(--scene-ratio);margin:0;box-shadow:none;isolation:isolate;overflow:hidden;position:relative}
+.photo{width:100%;height:100%;object-fit:fill}
+.night-photo{width:100%;height:100%;object-fit:fill}
+.scene-viewport.dragging,.scene-viewport.dragging .object{cursor:grabbing}
+.scene-viewport.dragging .object-label{opacity:0!important}
+.scene-chrome{position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--chrome-fg);font-family:Arial,Helvetica,sans-serif}
+.scene-chrome:before,.scene-chrome:after{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:-1}
+.scene-chrome:before{top:0;height:120px;background:linear-gradient(180deg,#090704aa,transparent)}
+.scene-chrome:after{bottom:0;height:100px;background:linear-gradient(0deg,#090704a6,transparent)}
+.scene-identity{position:absolute;top:max(20px,env(safe-area-inset-top));left:max(26px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--chrome-fg);text-shadow:0 1px 9px #000b;pointer-events:auto}
+.scene-identity strong{font-size:22px;letter-spacing:-.045em;font-weight:600}
+.scene-identity span{font-size:12px;letter-spacing:.015em;color:#fff3dfd9}
+.index-toggle,.scene-mood{pointer-events:auto;border:1px solid #fff4;border-radius:3px;background:#1917119c;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff8eb;padding:12px 15px;box-shadow:0 3px 20px #0002;font-size:13px;font-weight:500;transition:background .18s,border-color .18s}
+.index-toggle:hover,.scene-mood:hover{background:#111d;color:white;border-color:#fff9}
+.index-toggle{position:absolute;right:max(26px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
+.index-icon{display:grid;grid-template-columns:repeat(2,4px);gap:3px}.index-icon i{width:4px;height:4px;border:1px solid #fff9}
+.desk-index{position:absolute;top:max(70px,calc(env(safe-area-inset-top) + 50px));right:max(26px,env(safe-area-inset-right));width:min(260px,calc(100vw - 40px));max-height:calc(100svh - 155px);overflow:auto;pointer-events:auto;background:#211d17ed;color:#f8efe1;border:1px solid #ffffff3a;border-radius:4px;backdrop-filter:blur(20px);padding:8px;box-shadow:0 10px 45px #0006}
+.desk-index[hidden]{display:none}
+.desk-index button{display:block;width:100%;border:0;color:inherit;text-align:left;background:transparent;font-size:14px;padding:12px 13px;border-radius:2px}
+.desk-index button:hover,.desk-index button:focus-visible{background:#ffffff1c}
+.scene-hint{position:absolute;bottom:max(26px,calc(env(safe-area-inset-bottom) + 12px));left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:.025em;white-space:nowrap;color:#fff6e4db;text-shadow:0 2px 10px #000}
+.scene-mood{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(20px,calc(env(safe-area-inset-bottom) + 8px));padding:10px 13px;font-size:12px}
+.touch-hint{display:none}
+.mobile-list[hidden]{display:none!important}
+@media(max-width:720px){
+ .scene-identity{top:max(16px,env(safe-area-inset-top));left:16px}
+ .scene-identity strong{font-size:19px}
+ .scene-identity span{font-size:11px}
+ .index-toggle{top:max(16px,env(safe-area-inset-top));right:16px;padding:10px 11px;font-size:12px}
+ .desk-index{right:16px;top:64px}
+ .scene-hint{left:16px;transform:none;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));font-size:12px}
+ .scene-mood{right:16px;bottom:max(16px,calc(env(safe-area-inset-bottom) + 7px));font-size:11px;padding:10px}
+ .touch-hint{display:inline}.desktop-hint{display:none}
+ .object-label{font-size:11px}
+}
+@media(max-width:375px){.scene-identity span{max-width:160px;white-space:normal}.scene-hint{max-width:170px;white-space:normal;line-height:1.4}}
+@media(pointer:coarse){.touch-hint{display:inline}.desktop-hint{display:none}}
+
+
+/* Personal details printed onto the physical clipboard, under the shared light. */
+.resume-print{position:absolute;left:0;top:0;z-index:4;transform-origin:0 0;pointer-events:none;padding:1.15cqw .68cqw .32cqw;color:#3d3029;font-family:Georgia,"Times New Roman",serif;overflow:hidden;opacity:.96;transition:filter .8s}
+.resume-print .resume-photo{float:left;position:relative;width:36%;margin:0 .50cqw .25cqw .02cqw;padding:.16cqw .16cqw .27cqw;background:#f2ede2;box-shadow:.09cqw .15cqw .22cqw #3e271d65;transform:rotate(-5deg);aspect-ratio:.80}
+.resume-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;filter:saturate(.83) sepia(.08)}
+.paperclip{position:absolute;z-index:1;top:-.33cqw;left:.35cqw;width:.62cqw;height:1.36cqw;border:.105cqw solid #b8b8af;border-bottom-color:#666f6e;border-right-color:#666b68;border-radius:.28cqw;transform:rotate(9deg);box-shadow:.045cqw .045cqw .08cqw #1f1d1980,inset .025cqw .025cqw .04cqw #fff9}
+.paperclip:after{content:'';position:absolute;top:.10cqw;left:.10cqw;width:.22cqw;height:.83cqw;border:.067cqw solid #777e79;border-left-color:#eeeee5;border-radius:.15cqw;border-bottom-color:transparent}
+.print-name{font-size:.57cqw;font-weight:bold;line-height:1.2;letter-spacing:-.018em;margin:.09cqw 0 .18cqw}
+.print-role{font:600 .34cqw/1.25 Arial,sans-serif;letter-spacing:.045em;margin-bottom:.35cqw}
+.resume-print p{font-size:.43cqw;line-height:1.39;margin:0;letter-spacing:-.008em;text-align:left}
+html[data-mood="night"] .resume-print{filter:brightness(.87) sepia(.13)}
+html[data-mood="dusk"] .resume-print{filter:brightness(.95) sepia(.08)}
+.drawer-profile{margin-top:16px}
+.drawer-profile img{width:105px;aspect-ratio:4/5;object-fit:cover;float:left;margin:3px 18px 10px 0;border:4px solid var(--paper);box-shadow:0 2px 7px #0003;transform:rotate(-2deg)}
+.drawer-profile::after{content:'';display:block;clear:both}
+/* Slowly drifting, photographically soft plant and window shadows.
+   The base daylight plate deliberately has no static patterned shadows. */
+.day-shadow{position:absolute;inset:-5%;z-index:5;pointer-events:none;background:url('day-shadows.webp') 50% 50%/100% 100% no-repeat;mix-blend-mode:multiply;opacity:.79;animation:sunDrift 34s ease-in-out infinite alternate;transition:opacity 1.2s ease;will-change:transform}
+html[data-mood="dusk"] .day-shadow{opacity:.45}
+html[data-mood="night"] .day-shadow{opacity:.48;mask-image:linear-gradient(100deg,#000 0%,#000 52%,#000a 75%,transparent 100%)}
+html[data-page-hidden="true"] .day-shadow{animation-play-state:paused;will-change:auto}
+@keyframes sunDrift{0%{transform:translate(-1.35%,-.7%) rotate(-.7deg)}47%{transform:translate(.18%,.14%) rotate(.12deg)}100%{transform:translate(1.6%,1.0%) rotate(.65deg)}}
+.scene-chrome:before{height:150px;background:linear-gradient(180deg,rgba(9,7,4,.82) 0%,rgba(9,7,4,.62) 32%,rgba(9,7,4,.25) 65%,transparent)}
+.scene-identity span{font-size:13px;color:#fff7ea;text-shadow:0 1px 6px #000d}
+@media(max-width:720px){.scene-identity span{font-size:11px}.scene-chrome:before{height:115px}}
+@media(prefers-reduced-motion:reduce){.day-shadow{animation:none!important;transform:none}}
+
+
+/* Warm, tactile analog-studio treatment. */
+:root{--ink:#30291e;--soft:#78664c;--paper:#eee3cb;--edge:#c8b58e;--muted:#665843;--nav:#5e503c;--ambient:#b29054;--chrome-fg:#fff0cf}
+html[data-mood="dusk"]{--paper:#3b3125;--ink:#f6e7cc;--muted:#d3c3a6;--edge:#6b5942}
+html[data-mood="night"]{--paper:#22251d;--ink:#f6e8cc;--muted:#cabba1;--edge:#585744;--soft:#bbb090}
+.scene-identity strong{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:27px;letter-spacing:-.033em;text-shadow:0 1px 7px #1a1006dd}
+.scene-identity span{font-family:"Courier New",monospace;font-size:12px;letter-spacing:.015em;color:#f6e6c7}
+.index-toggle{background:linear-gradient(180deg,#363225ed,#201d16e6);border:1px solid #c9b18b77;border-radius:4px;color:#f0dfbf;box-shadow:inset 0 1px 0 #ffe4c32a,0 4px 12px #140e0980;font-family:Georgia,serif;font-size:14px;backdrop-filter:none}
+.index-toggle:hover{background:#3d3529;color:#fff1d5;border-color:#d4b581aa}
+.index-icon i{border-color:#e8cc97}
+.desk-index{background:#26221bf4;color:#f2e3c3;border-color:#bda57977;backdrop-filter:none;font-family:Georgia,"Times New Roman",serif}
+.desk-index button:hover,.desk-index button:focus-visible{background:#f0ce9030}
+.object-label{background:#29251dee;border:1px solid #bb9b65aa;border-radius:2px;color:#fff0cc;text-shadow:0 0 6px #e4c39755;font-family:"Courier New",monospace;font-weight:600;letter-spacing:.08em;backdrop-filter:none}
+.object-label:before{background:#e5bd75;box-shadow:0 0 6px #e5bd75}
+.scene-hint{color:#f6e6c6d9;font-family:Georgia,"Times New Roman",serif;font-size:14px}
+.drawer-inner h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em}
+.drawer-head,.print-role{font-family:"Courier New",monospace}
+.drawer-inner p{font-family:Georgia,"Times New Roman",serif}
+.drawer-links a,.drawer-links button,.gallery-controls button,.player-controls button{border-radius:2px}
+.close{background:color-mix(in srgb,var(--edge),transparent 60%)}
+.lighting-control{pointer-events:auto;position:absolute;right:max(25px,env(safe-area-inset-right));bottom:max(15px,calc(env(safe-area-inset-bottom) + 5px));display:flex;align-items:center;flex-direction:column;gap:2px;width:116px;color:#f4e5c4}
+.lighting-switch{width:112px;border:0;background:transparent;padding:2px 4px 0;display:block;color:inherit;touch-action:none}
+.switch-icons{display:flex;justify-content:space-between;padding:0 14px 3px;font-size:20px;line-height:1.25;font-family:Arial,sans-serif;text-shadow:0 1px 4px #000}
+.switch-icons span{opacity:.57;transition:opacity .25s,color .25s}
+.lighting-switch[data-mood="day"] .sun-icon,.lighting-switch[data-mood="dusk"] .sun-icon,.lighting-switch[data-mood="night"] .moon-icon{opacity:1;color:#edc98c}
+.switch-track{display:block;position:relative;overflow:hidden;width:104px;height:29px;border-radius:20px;background:linear-gradient(180deg,#0d0c0a,#27241e 67%,#373129);border:1px solid #9d825b58;box-shadow:inset 0 3px 5px #000c,inset 0 -1px 1px #d0b28c38,0 3px 7px #100b0788}
+.switch-knob{position:absolute;top:2px;left:3px;width:49px;height:23px;border-radius:14px;transform:translateX(0);transition:transform .45s cubic-bezier(.24,.72,.3,1);background:linear-gradient(90deg,#211f1a 0%,#484338 12%,#353129 25%,#575043 50%,#3b372d 72%,#201f1b 100%);border:1px solid #b8a17b6e;box-shadow:inset 0 1px 1px #f2d4a456,inset 0 -2px 2px #1119,0 2px 5px #000a}
+.switch-knob:before,.switch-knob:after{content:'';position:absolute;top:4px;bottom:4px;width:2px;border-radius:2px;background:#b29b7440;box-shadow:1px 0 #100e0d80}
+.switch-knob:before{left:13px}.switch-knob:after{right:13px}
+.switch-knob i{position:absolute;left:calc(50% - 1.5px);top:5px;width:3px;height:12px;border-radius:2px;background:#c6aa6f;box-shadow:0 0 5px #bca36c5e}
+.lighting-switch[data-mood="night"] .switch-knob{transform:translateX(48px)}
+.lighting-switch[data-mood="dusk"] .switch-knob{transform:translateX(24px)}
+.lighting-switch[data-dragging="true"] .switch-knob{transform:translateX(var(--drag-x));transition:none}
+.lighting-auto{font:600 10px/1.3 "Courier New",monospace;letter-spacing:.085em;color:#dfc99b;background:#1d19138a;padding:4px 6px;border:0;border-radius:2px;text-shadow:0 1px 2px #000}
+.lighting-auto[data-active="true"]{color:#f3dba9;background:transparent}
+.lighting-auto:hover{color:white;background:#201b168c}
+@media(max-width:720px){.scene-identity strong{font-size:21px}.scene-identity span{font-size:10px}.index-toggle{font-size:12px}.lighting-control{right:14px;bottom:max(11px,calc(env(safe-area-inset-bottom) + 5px));width:108px}.scene-hint{font-size:12px;max-width:calc(100vw - 142px);white-space:normal}}
+@media(prefers-reduced-motion:reduce){.switch-knob{transition:none}}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: #f9f7f0;
-    font-family: var(--sans);
-    color: var(--ink);
-    min-height: 100vh;
-    transition: background 0.3s ease;
-  }
-
-  /* ─── NAV ─── */
-  .site-header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: #f9f7f0;
-    border-bottom: 0.5px solid rgba(0,0,0,0.12);
-    pointer-events: auto;
-  }
-  .header-brand {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 0.75rem 2.5rem 0;
-    border-bottom: none;
-  }
-  .nav-brand {
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
-    color: var(--ink-muted); text-transform: uppercase;
-  }
-  .nav-brand span { color: var(--gold); }
-  .nav-code {
-    font-family: var(--mono); font-size: 10px; color: rgba(0,0,0,0.25);
-    letter-spacing: 0.1em;
-  }
-
-  /* Folder tab row */
-  .folder-tabs {
-    display: flex; align-items: flex-end;
-    padding: 0 2.5rem;
-    gap: 3px;
-    position: relative;
-  }
-  .folder-tabs::after {
-    content: '';
-    position: absolute; bottom: 0; left: 0; right: 0;
-    height: 1px; background: rgba(0,0,0,0.12);
-    transition: background 0.3s ease;
-  }
-  .folder-tab {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #f5f0e8;
-    background: #d8d2c2;
-    border: 0.5px solid rgba(0,0,0,0.12);
-    border-bottom: none;
-    border-radius: 4px 4px 0 0;
-    padding: 7px 18px 8px;
-    cursor: pointer;
-    position: relative; bottom: 0;
-    transition: all 0.15s;
-    display: flex; align-items: center; gap: 7px;
-    white-space: nowrap;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(177,116,87,0.15);
-    opacity: 0.72;
-  }
-  .folder-tab:hover:not(.active) {
-    opacity: 0.9;
-    bottom: 1px;
-  }
-  .folder-tab.active {
-    bottom: -1px;
-    padding-bottom: 10px;
-    z-index: 2;
-    opacity: 1;
-    border-bottom: 2px solid #f9f7f0;
-  }
-  .folder-tab .tab-index {
-    font-size: 8px; opacity: 0.65;
-    letter-spacing: 0.08em;
-  }
-  .folder-tab.active .tab-index { opacity: 0.5; }
-
-  /* Per-tab distinct colors */
-  .folder-tab[onclick*="resume"]    { background: #b17457; color: #f5f0e8; border-color: rgba(177,116,87,0.35); }
-  .folder-tab[onclick*="portfolio"] { background: #d8d2c2; color: var(--ink-mid); border-color: rgba(0,0,0,0.12); }
-  .folder-tab[onclick*="gradschool"]{ background: #f9f7f0; color: var(--ink-mid); border-color: rgba(0,0,0,0.14); }
-  .folder-tab[onclick*="personal"]  { background: #4a4947; color: #e8dfd0; border-color: rgba(0,0,0,0.2); }
-
-  .folder-tab[onclick*="resume"].active    { border-bottom-color: #b17457; }
-  .folder-tab[onclick*="portfolio"].active { border-bottom-color: #d8d2c2; }
-  .folder-tab[onclick*="gradschool"].active{ border-bottom-color: #f9f7f0; }
-  .folder-tab[onclick*="personal"].active  { border-bottom-color: #4a4947; }
-
-  /* ─── VIEWS ─── */
-  .view { display: none; padding-top: 88px; min-height: 100vh; }
-  .view.active { display: block; }
-
-  /* Per-folder background colors — match tab colors */
-  #view-resume    { background: #b17457; }
-  #view-portfolio { background: #d8d2c2; }
-  #view-gradschool{ background: #f9f7f0; }
-  #view-personal  { background: #4a4947; }
-
-  /* ── Resume view on terracotta — cream text ── */
-  /* ── Resume view text colors ── */
-  #view-resume .resume-name,
-  #view-resume .exp-role,
-  #view-resume .edu-degree    { color: #f5f0e8; }
-  #view-resume .profile-text,
-  #view-resume .exp-bullet    { color: rgba(245,240,232,0.82); }
-  #view-resume .exp-desc      { color: rgba(245,240,232,0.62); }
-  #view-resume .exp-firm,
-  #view-resume .exp-date,
-  #view-resume .edu-location,
-  #view-resume .edu-years,
-  #view-resume .edu-school    { color: rgba(245,240,232,0.62); }
-  #view-resume .section-label,
-  #view-resume .skill-cat,
-  #view-resume .resume-title  { color: rgba(245,240,232,0.65); }
-  #view-resume .resume-contact a,
-  #view-resume .resume-contact span { color: rgba(245,240,232,0.62); }
-  #view-resume .resume-contact a:hover { color: #f5f0e8; }
-  #view-resume .edu-tag       { color: #f5f0e8; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
-  #view-resume .skill-items,
-  #view-resume .skill-chip    { color: rgba(245,240,232,0.78); }
-  #view-resume .exp-chevron   { color: rgba(245,240,232,0.45); }
-  #view-resume .exp-entry.open .exp-chevron { color: rgba(245,240,232,0.85); }
-  #view-resume .exp-bullet::before { color: rgba(245,240,232,0.4); }
-  /* ── Resume view borders ── */
-  #view-resume .resume-header,
-  #view-resume .section-label { border-color: rgba(255,255,255,0.22); }
-  #view-resume .resume-profile,
-  #view-resume .exp-section,
-  #view-resume .edu-section   { border-bottom-color: rgba(255,255,255,0.18); }
-  #view-resume .exp-entry     { border-color: rgba(255,255,255,0.18); }
-  #view-resume .section-label + .exp-entry { border-top-color: rgba(255,255,255,0.18); }
-  #view-resume .exp-trigger:hover { background: rgba(0,0,0,0.08); }
-  #view-resume .exp-entry.open { background: rgba(0,0,0,0.07); }
-  #view-resume .exp-panel-inner { border-top-color: rgba(255,255,255,0.15); }
-  #view-resume .exp-desc      { border-bottom-color: rgba(255,255,255,0.15); }
-  #view-resume .company-logo  { background: rgba(255,255,255,0.92); border-color: rgba(255,255,255,0.2); }
-  #view-resume .edu-grid,
-  #view-resume .skills-grid   { border-color: rgba(255,255,255,0.18); }
-  #view-resume .edu-card      { border-right-color: rgba(255,255,255,0.18); }
-  #view-resume .edu-card:hover{ background: rgba(0,0,0,0.07); }
-  #view-resume .edu-footer    { border-top-color: rgba(255,255,255,0.15); }
-  #view-resume .skill-group   { border-right-color: rgba(255,255,255,0.18); }
-  #view-resume .skill-cat     { border-bottom-color: rgba(255,255,255,0.15); }
-  #view-resume .skill-chip    { border-color: rgba(255,255,255,0.22); }
-  #view-resume .skill-chip:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.32); }
-  #view-resume .profile-headshot { border-color: rgba(255,255,255,0.2); }
-
-  /* ── Personal view on charcoal — cream text ── */
-  #view-personal .personal-title  { color: #f5f0e8; }
-  #view-personal .personal-desc   { color: rgba(220,208,192,0.7); }
-  #view-personal .personal-header { border-bottom-color: rgba(255,255,255,0.1); }
-  #view-personal .filter-btn      { color: rgba(220,208,192,0.65); border-color: rgba(255,255,255,0.1); }
-  #view-personal .filter-btn:hover{ color: #f5f0e8; border-color: rgba(255,255,255,0.22); }
-  #view-personal .filter-btn.active { color: #f5f0e8; border-color: rgba(177,116,87,0.55); background: rgba(177,116,87,0.18); }
-  #view-personal .gallery-item    { border-color: rgba(255,255,255,0.08); }
-  #view-personal .gallery-item:hover { border-color: rgba(255,255,255,0.2); }
-  #view-personal .gallery-img     { background: #3a3530; }
-
-
-  /* ═══════════════════════════════════════
-     RESUME VIEW
-  ═══════════════════════════════════════ */
-  .resume-wrap {
-    max-width: 860px; margin: 0 auto;
-    padding: 4rem 2.5rem 6rem;
-  }
-
-  .resume-header {
-    display: grid; grid-template-columns: 1fr auto;
-    align-items: end; gap: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid rgba(0,0,0,0.15);
-    margin-bottom: 2.5rem;
-  }
-  .resume-name {
-    font-family: var(--serif); font-size: 56px; line-height: 1;
-    color: var(--ink); margin-bottom: 6px; font-weight: 300; letter-spacing: -0.01em;
-  }
-  .resume-title {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em;
-    text-transform: uppercase; color: var(--ink-muted);
-  }
-  .resume-contact {
-    text-align: right; display: flex; flex-direction: column; gap: 5px;
-  }
-  .resume-contact a, .resume-contact span {
-    font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
-    text-decoration: none; display: block; letter-spacing: 0.05em;
-  }
-  .resume-contact a:hover { color: var(--ink); }
-
-  .resume-profile {
-    margin-bottom: 2.5rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid rgba(0,0,0,0.12);
-  }
-  .section-label {
-    font-family: var(--mono); font-size: 8px; letter-spacing: 0.22em;
-    text-transform: uppercase; color: var(--ink-muted);
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(0,0,0,0.15);
-    margin-bottom: 1.25rem;
-  }
-  .profile-layout {
-    display: grid; grid-template-columns: 160px 1fr;
-    gap: 2.5rem; align-items: start;
-  }
-  .profile-text {
-    font-size: 15px; line-height: 1.75; color: rgba(26,21,16,0.72);
-  }
-  .profile-headshot {
-    width: 160px; height: 190px; border-radius: 6px;
-    border: 0.5px solid rgba(0,0,0,0.12);
-    background: var(--cloth-mid);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 8px;
-    flex-shrink: 0; overflow: hidden;
-  }
-  .profile-headshot img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 6px; }
-  .headshot-placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .headshot-icon {
-    width: 48px; height: 48px; border-radius: 50%;
-    border: 0.5px solid rgba(0,0,0,0.14);
-    background: var(--cloth-light);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .headshot-label {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
-    color: var(--ink-muted); text-transform: uppercase; text-align: center;
-  }
-
-  /* Skills with logos */
-  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .skill-group { background: var(--cloth-mid); border: 0.5px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 1rem 1.25rem; }
-  .skill-cat { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; opacity: 0.8; }
-  .skill-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .skill-chip {
-    display: flex; align-items: center; gap: 6px;
-    background: transparent; border: 1px solid rgba(0,0,0,0.12);
-    border-radius: 0; padding: 4px 9px;
-    font-family: var(--sans); font-size: 11px; color: rgba(26,21,16,0.68);
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .skill-chip:hover { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.2); }
-  .skill-chip svg { flex-shrink: 0; }
-  .skill-chip img { width: 13px; height: 13px; object-fit: contain; flex-shrink: 0; }
-  .skill-items { font-size: 12px; color: rgba(26,21,16,0.65); line-height: 1.7; }
-
-  /* Experience entries — flat table style */
-  .exp-section { margin-bottom: 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgba(0,0,0,0.12); }
-
-  .exp-entry {
-    border: 1px solid rgba(0,0,0,0.12);
-    border-top: none;
-    border-radius: 0;
-    margin-bottom: 0;
-    overflow: hidden;
-    transition: background 0.15s;
-    cursor: pointer;
-    -webkit-tap-highlight-color: rgba(177,116,87,0.1);
-    touch-action: manipulation;
-  }
-  .section-label + .exp-entry { border-top: 1px solid rgba(0,0,0,0.12); }
-  .exp-entry.open { background: rgba(0,0,0,0.025); }
-
-  .exp-trigger {
-    display: grid; grid-template-columns: 48px 1fr auto 24px;
-    gap: 1.25rem; align-items: center;
-    padding: 0.85rem 1.25rem 0.85rem 1rem;
-    cursor: pointer;
-    background: transparent;
-    transition: background 0.15s;
-    user-select: none;
-  }
-  .exp-trigger:hover { background: rgba(0,0,0,0.03); }
-  .exp-entry.open .exp-trigger { background: rgba(0,0,0,0.03); }
-
-  .company-logo {
-    position: relative;
-    width: 40px; height: 40px;
-    border: 1px solid rgba(0,0,0,0.1);
-    border-radius: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: #fff;
-    flex-shrink: 0; overflow: hidden;
-    transition: border-color 0.15s;
-  }
-  .company-logo img {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    object-fit: contain; padding: 4px;
-    box-sizing: border-box;
-    background: #fff;
-  }
-
-  .logo-text {
-    font-family: var(--sans); font-size: 11px; font-weight: 600;
-    color: var(--ink-muted); letter-spacing: 0.06em; line-height: 1;
-  }
-  .logo-text.small { font-size: 9px; letter-spacing: 0.08em; }
-
-  .exp-meta { padding-top: 1px; }
-  .exp-role { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; letter-spacing: 0.01em; }
-  .exp-firm { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.04em; }
-  .exp-date {
-    font-family: var(--mono); font-size: 10px; color: var(--ink-muted);
-    letter-spacing: 0.06em; white-space: nowrap; text-align: right;
-  }
-
-  .exp-chevron {
-    width: 18px; height: 18px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--ink-faint); transition: transform 0.25s ease, color 0.15s;
-    flex-shrink: 0;
-  }
-  .exp-chevron svg { width: 12px; height: 12px; }
-  .exp-entry.open .exp-chevron { transform: rotate(180deg); color: var(--ink-muted); }
-
-  /* Dropdown panel */
-  .exp-panel {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1);
-    background: transparent;
-  }
-  .exp-entry.open .exp-panel { max-height: 600px; }
-
-  .exp-panel-inner {
-    padding: 1rem 1.25rem 1.25rem 1rem;
-    border-top: 1px solid rgba(0,0,0,0.1);
-    margin-left: calc(48px + 1.25rem + 1rem);
-  }
-
-  .exp-desc {
-    font-family: var(--sans); font-size: 12px; color: var(--ink-muted); line-height: 1.65;
-    margin-bottom: 12px; font-style: italic;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(0,0,0,0.08);
-  }
-
-  .exp-bullets { display: flex; flex-direction: column; gap: 6px; }
-  .exp-bullet {
-    font-family: var(--sans); font-size: 12px; color: rgba(26,21,16,0.72); line-height: 1.6;
-    padding-left: 16px; position: relative;
-  }
-  .exp-bullet::before {
-    content: '—'; position: absolute; left: 0; color: var(--ink-faint); font-size: 10px; top: 3px;
-  }
-
-  /* Education — flat table style */
-  .edu-section { margin-bottom: 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgba(0,0,0,0.12); }
-  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid rgba(0,0,0,0.12); }
-  .edu-card {
-    background: transparent; border: none;
-    border-right: 1px solid rgba(0,0,0,0.12);
-    border-radius: 0; padding: 1.25rem;
-    display: flex; flex-direction: column; gap: 0.9rem;
-    transition: background 0.15s;
-  }
-  .edu-card:last-child { border-right: none; }
-  .edu-card:hover { background: rgba(0,0,0,0.025); }
-  .edu-card-header { display: flex; gap: 1rem; align-items: flex-start; }
-  .edu-logo {
-    width: 40px; height: 40px; border-radius: 0;
-    border: 1px solid rgba(0,0,0,0.1);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; overflow: hidden; background: #fff;
-  }
-  .edu-logo img { width: 100%; height: 100%; object-fit: contain; padding: 5px; box-sizing: border-box; }
-  .edu-degree { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; line-height: 1.35; }
-  .edu-school { font-family: var(--mono); font-size: 10px; color: var(--ink-mid); letter-spacing: 0.06em; margin-bottom: 2px; }
-  .edu-location { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.04em; }
-  .edu-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid rgba(0,0,0,0.1); margin-top: auto; }
-  .edu-years { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); letter-spacing: 0.06em; }
-  .edu-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); background: transparent; border: 1px solid rgba(0,0,0,0.15); padding: 3px 8px; border-radius: 0; }
-
-  /* Skills — flat table style */
-  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid rgba(0,0,0,0.12); }
-  .skill-group { background: transparent; border: none; border-right: 1px solid rgba(0,0,0,0.12); border-radius: 0; padding: 1rem 1.25rem; }
-  .skill-group:last-child { border-right: none; }
-  .skill-cat { font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.1); }
-  .skill-items { font-family: var(--sans); font-size: 12px; color: rgba(26,21,16,0.65); line-height: 1.75; }
-
-  /* ═══════════════════════════════════════
-     PROFESSIONAL PORTFOLIO — BOOK VIEWER
-  ═══════════════════════════════════════ */
-  .book-scene {
-    min-height: calc(100vh - 64px);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 1.25rem 1rem;
-    background: transparent;
-  }
-
-  .book-ui-label {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: rgba(177,116,87,0.5);
-    margin-bottom: 2rem; text-align: center;
-  }
-
-  /* Book container */
-  .book-container {
-    position: relative;
-    perspective: 1800px;
-    margin-bottom: 2rem;
-  }
-
-  .book {
-    width: min(98vw, 1800px);
-    height: min(calc(100vh - 180px), 1100px);
-    position: relative;
-    transform-style: preserve-3d;
-  }
-
-  /* Cover (closed state) */
-  .book-cover-wrap {
-    position: absolute; inset: 0;
-    transform-style: preserve-3d;
-    transition: transform 0.9s cubic-bezier(0.77,0,0.18,1);
-    transform-origin: left center;
-  }
-  .book-cover-wrap.opened {
-    transform: rotateY(-180deg);
-  }
-
-  .book-cover {
-    position: absolute; inset: 0;
-    background: #3a2e22;
-    border-radius: 2px 8px 8px 2px;
-    border: 0.5px solid rgba(0,0,0,0.2);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    cursor: pointer;
-    backface-visibility: hidden;
-    overflow: hidden;
-  }
-  .book-cover::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 3px,
-      rgba(255,255,255,0.015) 3px,
-      rgba(255,255,255,0.015) 4px
-    );
-  }
-  .cover-canvas {
-    display: none;
-    max-width: 100%; max-height: 100%;
-    width: auto; height: auto;
-    position: relative; z-index: 2;
-    background: #fff;
-  }
-  .cover-canvas.active { display: block; }
-  .book-cover.pdf-loaded .cover-spine,
-  .book-cover.pdf-loaded .cover-gold-top,
-  .book-cover.pdf-loaded .cover-gold-bot,
-  .book-cover.pdf-loaded #coverFallback { display: none; }
-  .book-cover.pdf-loaded::before { display: none; }
-  .cover-spine {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 18px;
-    background: #1e160e;
-    border-right: 0.5px solid rgba(255,255,255,0.06);
-  }
-  .cover-gold-top {
-    position: absolute; top: 24px; left: 36px; right: 24px;
-    height: 0.5px; background: var(--gold); opacity: 0.4;
-  }
-  .cover-gold-bot {
-    position: absolute; bottom: 24px; left: 36px; right: 24px;
-    height: 0.5px; background: var(--gold); opacity: 0.4;
-  }
-  .cover-content { position: relative; text-align: center; }
-  .cover-mono {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em;
-    text-transform: uppercase; color: rgba(177,116,87,0.6);
-    margin-bottom: 1.5rem;
-  }
-  .cover-title {
-    font-family: var(--serif); font-size: 38px; color: #f5f0e8;
-    line-height: 1.1; margin-bottom: 6px; font-weight: 300;
-  }
-  .cover-subtitle {
-    font-family: var(--serif); font-size: 16px; font-style: italic;
-    color: var(--gold); opacity: 0.85;
-  }
-  .cover-year {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
-    color: rgba(177,116,87,0.45); margin-top: 2rem;
-  }
-  .cover-open-hint {
-    position: absolute; bottom: 32px; left: 0; right: 0; text-align: center;
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
-    text-transform: uppercase; color: rgba(177,116,87,0.4);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:0.35} 50%{opacity:0.7} }
-
-  /* Back of cover (inside face) */
-  .book-cover-back {
-    position: absolute; inset: 0;
-    background: #2a2018;
-    border-radius: 2px 8px 8px 2px;
-    backface-visibility: hidden;
-    transform: rotateY(180deg);
-  }
-
-  /* Pages area */
-  .book-pages {
-    position: absolute; inset: 0;
-    background: transparent;
-    overflow: hidden;
-    display: none;
-  }
-  .book-pages.visible { display: flex; }
-
-  .page {
-    flex: 1; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    padding: 0.25rem;
-    cursor: pointer;
-  }
-  .page-left, .page-right { background: transparent; }
-  .page.at-bound { cursor: default; }
-
-  .page-content {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-  }
-  .page-num {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
-    color: #b0a898; margin-bottom: auto; align-self: flex-end;
-  }
-  .page-section-label {
-    font-family: var(--mono); font-size: 8px; letter-spacing: 0.16em;
-    text-transform: uppercase; color: #b17457; margin-bottom: 8px;
-  }
-  .page-title {
-    font-family: 'DM Serif Display', serif; font-size: 26px;
-    color: #1a1814; line-height: 1.1; margin-bottom: 16px;
-  }
-  .page-body {
-    font-family: 'Instrument Sans', sans-serif; font-size: 12px;
-    line-height: 1.7; color: #4a4540;
-  }
-  .page-img-placeholder {
-    width: 100%; flex: 1;
-    background: #e0d8cc;
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 12px;
-  }
-  .pdf-canvas {
-    display: block;
-    max-width: 100%; max-height: 100%;
-    width: auto; height: auto;
-    background: #fff;
-  }
-  .pdf-fallback {
-    position: absolute; inset: 0;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; padding: 20px; text-align: center;
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
-    color: #6a6258; background: #f8f4ee;
-  }
-  .pdf-fallback.active { display: flex; }
-  .pdf-fallback a { color: #b17457; text-decoration: underline; }
-  .pdf-page-slot {
-    flex: 1; width: 100%;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden; position: relative;
-  }
-  .page-img-label {
-    font-family: 'DM Mono', monospace; font-size: 9px;
-    letter-spacing: 0.1em; color: #a09888; text-transform: uppercase;
-  }
-
-  /* Gutter shadow on pages — removed for flat PDF view */
-
-  /* Hug the gutter so there's no empty space between the two PDF pages */
-  .page-left .pdf-page-slot { justify-content: flex-end; }
-  .page-right .pdf-page-slot { justify-content: flex-start; }
-  .page-left { padding-right: 0; }
-  .page-right { padding-left: 0; }
-
-  /* Book nav */
-  .book-nav {
-    display: flex; align-items: center; gap: 1.5rem;
-  }
-  .book-nav-btn {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
-    text-transform: uppercase; color: rgba(177,116,87,0.7);
-    background: none; border: 1px solid rgba(177,116,87,0.3);
-    padding: 7px 20px; border-radius: 0; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .book-nav-btn:hover:not(:disabled) {
-    color: var(--gold); border-color: rgba(177,116,87,0.5);
-    background: rgba(177,116,87,0.06);
-  }
-  .book-nav-btn:disabled { opacity: 0.25; cursor: default; }
-  .book-page-counter {
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
-    color: rgba(177,116,87,0.5); min-width: 80px; text-align: center;
-  }
-
-  /* ═══════════════════════════════════════
-     GRAD SCHOOL — SPIRAL NOTEBOOK
-  ═══════════════════════════════════════ */
-  .notebook-scene {
-    min-height: calc(100vh - 64px);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 3rem 2rem;
-    background: transparent;
-  }
-
-  .notebook-wrap {
-    display: flex; gap: 0; position: relative;
-  }
-
-  /* Spiral binding column */
-  .spiral-col {
-    width: 42px; background: #1a1612;
-    border-radius: 6px 0 0 6px;
-    border: 0.5px solid rgba(0,0,0,0.4);
-    border-right: none;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: space-evenly;
-    padding: 16px 0;
-    position: relative; z-index: 2;
-  }
-  .spiral-ring {
-    width: 22px; height: 22px; border-radius: 50%;
-    border: 2.5px solid #3a3530;
-    background: #252220;
-    position: relative;
-    flex-shrink: 0;
-  }
-  .spiral-ring::after {
-    content: '';
-    position: absolute; top: 50%; left: -8px;
-    width: 8px; height: 3px;
-    background: #3a3530; transform: translateY(-50%);
-    border-radius: 0 2px 2px 0;
-  }
-  .spiral-ring::before {
-    content: '';
-    position: absolute; top: 50%; right: -8px;
-    width: 8px; height: 3px;
-    background: #3a3530; transform: translateY(-50%);
-    border-radius: 2px 0 0 2px;
-  }
-
-  /* Notebook page */
-  .notebook-page {
-    width: min(80vw, 780px); min-height: min(85vh, 1010px);
-    background: #faf7f0;
-    border-radius: 0 6px 6px 0;
-    border: 0.5px solid rgba(0,0,0,0.15);
-    position: relative; overflow: hidden;
-    display: flex; flex-direction: column;
-  }
-
-  /* Ruled lines */
-  .notebook-page::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 31px,
-      rgba(100,120,180,0.12) 31px,
-      rgba(100,120,180,0.12) 32px
-    );
-    top: 80px;
-  }
-
-  /* Red margin line */
-  .notebook-page::after {
-    content: '';
-    position: absolute; top: 0; bottom: 0; left: 52px;
-    width: 1px; background: rgba(200,80,80,0.2);
-  }
-
-  .notebook-header {
-    padding: 16px 24px 12px 64px;
-    border-bottom: 1.5px solid rgba(100,120,180,0.18);
-    display: flex; justify-content: space-between; align-items: baseline;
-    background: #faf7f0; position: relative; z-index: 1;
-  }
-  .notebook-course {
-    font-family: 'DM Mono', monospace; font-size: 10px;
-    letter-spacing: 0.1em; text-transform: uppercase; color: #8a7a6a;
-  }
-  .notebook-date {
-    font-family: 'DM Mono', monospace; font-size: 10px;
-    color: #b0a090; letter-spacing: 0.06em;
-  }
-
-  .notebook-body {
-    flex: 1; padding: 20px 24px 24px 64px;
-    position: relative; z-index: 1;
-  }
-
-  .nb-section-tag {
-    display: inline-block;
-    font-family: 'DM Mono', monospace; font-size: 9px;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: #c85050; margin-bottom: 12px; opacity: 0.7;
-  }
-
-  .nb-title {
-    font-family: 'DM Serif Display', serif; font-size: 28px;
-    color: #2a1e14; line-height: 1.15; margin-bottom: 16px;
-  }
-
-  .nb-body {
-    font-family: 'Instrument Sans', sans-serif; font-size: 13px;
-    line-height: 2.0; color: #3a3028;
-    /* lines align to 32px grid */
-  }
-
-  .nb-sketch {
-    width: 100%; height: 160px;
-    background: rgba(0,0,0,0.04);
-    border: 1px dashed rgba(0,0,0,0.12);
-    border-radius: 2px;
-    display: flex; align-items: center; justify-content: center;
-    margin: 16px 0;
-  }
-  .nb-sketch-label {
-    font-family: 'DM Mono', monospace; font-size: 9px;
-    letter-spacing: 0.1em; text-transform: uppercase; color: #a09080;
-  }
-
-  .nb-annotation {
-    font-family: 'DM Mono', monospace; font-size: 11px;
-    color: #6a7ab0; font-style: italic; line-height: 1.6;
-    border-left: 2px solid rgba(100,120,180,0.3);
-    padding-left: 12px; margin: 12px 0;
-  }
-
-  .notebook-footer {
-    padding: 10px 24px 12px 64px;
-    border-top: 0.5px solid rgba(0,0,0,0.08);
-    display: flex; justify-content: space-between; align-items: center;
-    background: #faf7f0; position: relative; z-index: 1;
-  }
-  .nb-page-num {
-    font-family: 'DM Mono', monospace; font-size: 10px;
-    color: #a09080; letter-spacing: 0.08em;
-  }
-  .nb-tabs { display: flex; gap: 6px; }
-  .nb-tab {
-    font-family: 'DM Mono', monospace; font-size: 9px;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 3px; cursor: pointer;
-    border: 0.5px solid transparent;
-    color: #a09080; transition: all 0.2s;
-  }
-  .nb-tab.active {
-    background: #e8dfd0; color: #3a2a1a;
-    border-color: rgba(0,0,0,0.1);
-  }
-  .nb-tab:hover:not(.active) { color: #5a4a3a; }
-
-  /* Notebook nav */
-  .notebook-nav {
-    display: flex; align-items: center; gap: 1.5rem; margin-top: 1.5rem;
-  }
-  .nb-nav-btn {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
-    text-transform: uppercase; color: rgba(177,116,87,0.65);
-    background: none; border: 1px solid rgba(177,116,87,0.3);
-    padding: 6px 18px; border-radius: 0; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .nb-nav-btn:hover:not(:disabled) {
-    color: var(--gold); border-color: rgba(177,116,87,0.45);
-  }
-  .nb-nav-btn:disabled { opacity: 0.25; cursor: default; }
-  .nb-page-counter {
-    font-family: var(--mono); font-size: 11px;
-    color: rgba(177,116,87,0.45); min-width: 80px; text-align: center;
-  }
-
-  /* Sticker / tape effect */
-  .nb-tape {
-    position: absolute; top: -4px; right: 48px;
-    width: 60px; height: 18px;
-    background: rgba(255,220,100,0.35);
-    border-radius: 1px;
-    transform: rotate(-1.5deg);
-    z-index: 10;
-  }
-
-  /* ═══════════════════════════════════════
-     PERSONAL WORK
-  ═══════════════════════════════════════ */
-  .personal-wrap {
-    max-width: 900px; margin: 0 auto;
-    padding: 4rem 2.5rem 6rem;
-  }
-  .personal-header {
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid rgba(0,0,0,0.15);
-    margin-bottom: 2.5rem;
-  }
-  .personal-title {
-    font-family: var(--serif); font-size: 42px; color: var(--ink); line-height: 1; font-weight: 300; letter-spacing: -0.01em;
-  }
-  .personal-desc {
-    font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
-    letter-spacing: 0.06em; max-width: 280px; text-align: right; line-height: 1.6;
-  }
-
-  /* Filter tabs */
-  .filter-row {
-    display: flex; gap: 6px; margin-bottom: 2.5rem; flex-wrap: wrap;
-  }
-  .filter-btn {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--ink-muted);
-    background: none; border: 1px solid rgba(0,0,0,0.15);
-    padding: 5px 14px; border-radius: 0; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .filter-btn:hover { color: var(--ink); border-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.03); }
-  .filter-btn.active {
-    color: var(--gold); border-color: var(--gold);
-    background: rgba(177,116,87,0.07);
-  }
-
-  /* Masonry-style grid */
-  .gallery-grid {
-    columns: 3; column-gap: 12px;
-  }
-  .gallery-item {
-    break-inside: avoid;
-    margin-bottom: 8px;
-    border-radius: 0; overflow: hidden;
-    border: 1px solid rgba(0,0,0,0.12);
-    cursor: pointer; position: relative;
-    transition: border-color 0.2s;
-  }
-  .gallery-item:hover { border-color: rgba(0,0,0,0.28); }
-  .gallery-item:hover .gallery-overlay { opacity: 1; }
-
-  .gallery-img {
-    width: 100%; display: block;
-    background: var(--cloth-mid);
-  }
-  .gallery-img.tall { height: 280px; }
-  .gallery-img.med  { height: 200px; }
-  .gallery-img.short{ height: 150px; }
-
-  /* Placeholder content inside img divs */
-  .gallery-img {
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-  }
-  .gallery-img-label {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
-    text-transform: uppercase; color: rgba(0,0,0,0.2);
-  }
-
-  .gallery-overlay {
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,0.52);
-    display: flex; flex-direction: column;
-    justify-content: flex-end; padding: 14px;
-    opacity: 0; transition: opacity 0.2s;
-  }
-  .gallery-item-title {
-    font-size: 13px; font-weight: 500; color: #f5f0e8;
-    margin-bottom: 3px; line-height: 1.3;
-  }
-  .gallery-item-meta {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
-    color: var(--gold); opacity: 0.85;
-  }
-  .gallery-item-tag {
-    position: absolute; top: 10px; left: 10px;
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: rgba(0,0,0,0.45); color: rgba(255,255,255,0.65);
-    padding: 3px 8px; border-radius: 2px;
-  }
-  .gallery-item[data-cat] { transition: opacity 0.25s, transform 0.25s; }
-  .gallery-item.hidden { display: none; }
-
-  /* ─── LIGHTBOX ─── */
-  .lightbox {
-    display: none;
-    position: fixed; inset: 0; z-index: 500;
-    background: rgba(10,9,7,0.96);
-    align-items: center; justify-content: center;
-    padding: 2rem;
-  }
-  .lightbox.open { display: flex; }
-
-  .lightbox-inner {
-    position: relative;
-    max-width: 880px; width: 100%;
-    display: flex; flex-direction: column; align-items: center; gap: 1rem;
-  }
-
-  .lightbox-close {
-    position: absolute; top: -44px; right: 0;
-    display: flex; align-items: center; gap: 6px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
-    text-transform: uppercase; color: rgba(200,190,178,0.7);
-    background: none; border: 0.5px solid rgba(255,255,255,0.15);
-    padding: 6px 14px; border-radius: 3px; cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .lightbox-close:hover { color: #f5f0e8; border-color: rgba(255,255,255,0.3); }
-  .lightbox-close svg { width: 12px; height: 12px; }
-
-  .lightbox-img {
-    width: 100%;
-    min-height: 300px; max-height: 72vh;
-    background: #2a2218;
-    border-radius: 6px;
-    border: 0.5px solid rgba(255,255,255,0.08);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-  }
-  .lightbox-img img { width: 100%; height: 100%; object-fit: contain; }
-  .lightbox-img-placeholder {
-    font-family: var(--mono); font-size: 11px;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    color: rgba(255,255,255,0.15);
-  }
-
-  .lightbox-meta {
-    width: 100%; display: flex; justify-content: space-between; align-items: baseline;
-    padding-top: 0.75rem; border-top: 0.5px solid rgba(255,255,255,0.1);
-  }
-  .lightbox-title {
-    font-size: 15px; font-weight: 500; color: #f5f0e8;
-  }
-  .lightbox-info {
-    font-family: var(--mono); font-size: 11px;
-    color: rgba(200,190,178,0.6); letter-spacing: 0.06em;
-  }
-
-  /* ═══════════════════════════════════════
-     MOBILE RESPONSIVE — max-width: 900px
-     (catches phones + tablets in portrait)
-  ═══════════════════════════════════════ */
-  @media (max-width: 900px) {
-
-    /* ── Header & tabs ── */
-    .site-header { pointer-events: auto; }
-    .header-brand { padding: 0.6rem 1rem 0; }
-    .nav-brand { font-size: 10px; letter-spacing: 0.08em; }
-    .nav-code { display: none; }
-
-    .folder-tabs {
-      padding: 0 0.75rem; gap: 2px;
-      overflow-x: auto; -webkit-overflow-scrolling: touch;
-      flex-wrap: nowrap;
-      position: relative; z-index: 101;
-    }
-    .folder-tabs::-webkit-scrollbar { display: none; }
-    .folder-tab {
-      font-size: 9px; padding: 8px 12px 9px; gap: 4px;
-      /* Widen the tap target a bit for fingers */
-      min-height: 36px;
-    }
-    .folder-tab .tab-index { display: none; }
-
-    .view { padding-top: 76px; }
-
-    /* ── Resume ── */
-    .resume-wrap { padding: 2rem 1.25rem 4rem; }
-
-    .resume-header {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-    .resume-name { font-size: 36px; }
-    .resume-contact { text-align: left; }
-
-    .profile-layout {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .profile-headshot {
-      width: 100px; height: 120px;
-      float: left; margin: 0 1rem 0.5rem 0;
-    }
-
-    .exp-trigger {
-      grid-template-columns: 44px 1fr 20px;
-      gap: 0.75rem;
-    }
-    .exp-date { display: none; }
-    .company-logo { width: 44px; height: 44px; }
-
-    .edu-grid { grid-template-columns: 1fr; }
-
-    .skills-grid { grid-template-columns: 1fr 1fr; }
-    .skill-group[style*="span 2"] { grid-column: span 2; }
-
-    /* ── Book viewer (simplified mobile layout) ── */
-    .book-scene {
-      padding: 1.5rem 0.75rem; padding-top: 1.5rem;
-      justify-content: flex-start;
-      min-height: 0;
-    }
-    .book-container { perspective: none; width: 100%; }
-    .book {
-      width: 100%; height: auto;
-      aspect-ratio: 3 / 4;
-      max-height: calc(100vh - 200px);
-    }
-    .book-cover-wrap,
-    .book-cover,
-    .book-cover-back,
-    .book-pages {
-      position: absolute; inset: 0;
-    }
-    .book-cover-wrap.opened { transform: rotateY(-180deg); }
-    .book-cover { border-radius: 4px; }
-    /* Single-page mobile view: only the left page renders, right is hidden.
-       Swipe (or tap the prev/next buttons) to navigate one page at a time. */
-    .book-pages { flex-direction: row; touch-action: pan-y; }
-    .book-pages.visible { display: flex; }
-    .page { padding: 0.25rem; }
-    .page-right { display: none; }
-    .page-left {
-      flex: 1 1 100%; width: 100%;
-      border-right: none;
-      padding: 0.25rem;
-      cursor: default;
-    }
-    .page-left .pdf-page-slot { justify-content: center; align-items: center; }
-    .cover-title { font-size: 28px; }
-    .page-title { font-size: 18px; }
-    .book-nav { gap: 0.75rem; }
-    .book-nav-btn { padding: 8px 16px; font-size: 9px; min-height: 36px; }
-
-    /* ── Notebook (kept for legacy; grad school now uses the book viewer) ── */
-    .notebook-scene { padding: 1.5rem 1rem; }
-    .notebook-wrap { width: 100%; }
-    .spiral-col { width: 28px; }
-    .spiral-ring { width: 16px; height: 16px; }
-    .spiral-ring::after, .spiral-ring::before { width: 5px; }
-    .notebook-page { width: calc(100vw - 1rem - 28px - 2px); min-height: 480px; }
-    .notebook-header { padding: 12px 14px 10px 44px; }
-    .notebook-body { padding: 14px 14px 16px 44px; }
-    .notebook-footer { padding: 8px 14px 10px 44px; flex-wrap: wrap; gap: 8px; }
-    .nb-title { font-size: 20px; }
-    .nb-tabs { gap: 4px; }
-    .nb-tab { font-size: 8px; padding: 3px 7px; }
-    .notebook-nav { gap: 0.75rem; }
-    .nb-nav-btn { padding: 6px 12px; font-size: 9px; }
-
-    /* ── Personal work ── */
-    .personal-wrap { padding: 2rem 1.25rem 4rem; }
-    .personal-header { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
-    .personal-title { font-size: 28px; }
-    .personal-desc { text-align: left; max-width: 100%; }
-    .filter-row { gap: 5px; }
-    .filter-btn { font-size: 9px; padding: 5px 10px; }
-    .gallery-grid { columns: 2; column-gap: 8px; }
-    .gallery-item { margin-bottom: 8px; }
-    .gallery-img.tall { height: 200px; }
-    .gallery-img.med  { height: 160px; }
-    .gallery-img.short{ height: 120px; }
-    .gallery-item-title { font-size: 11px; }
-    .gallery-item-meta  { font-size: 9px; }
-
-    /* ── Lightbox ── */
-    .lightbox { padding: 1rem; align-items: flex-end; }
-    .lightbox-inner { max-width: 100%; }
-    .lightbox-close { top: -38px; font-size: 9px; padding: 5px 10px; }
-    .lightbox-img { max-height: 60vh; }
-    .lightbox-title { font-size: 13px; }
-    .lightbox-info { font-size: 10px; }
-  }
 </style>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="header-brand">
-    <div class="nav-brand">Raymond Gross <span>// Architectural Designer</span></div>
-    <div class="nav-code">FILE_SYS // 2026</div>
-  </div>
-  <div class="folder-tabs">
-    <button class="folder-tab active" onclick="showView('resume', this)">
-      <span class="tab-index">01 //</span> Resume
+<main class="frame" aria-label="Raymond Gross's studio">
+<div class="scene-viewport" id="scene-viewport" tabindex="0" aria-label="Explore the studio. Scroll or drag to move around the desk.">
+<div class="stage" id="stage" aria-label="Interactive architectural studio, with a rotating drawing in progress"><img class="photo" src="desk.webp" fetchpriority="high" decoding="async" width="1672" height="941" alt="An overhead photograph of a sunlit architect's desk with a laptop, books, architectural drawings and a person sketching."><img class="night-photo" id="night-photo" data-src="desk-night.webp" decoding="async" alt="" aria-hidden="true"><div class="layer" id="layers"></div><div class="ambient-light"></div><div class="drawing-display" id="drawing-display" aria-hidden="true"><img id="draw-a" decoding="async" alt=""><img id="draw-b" decoding="async" alt=""></div><div id="foreground" aria-hidden="true"></div><div class="render-display" id="render-display" aria-hidden="true"><img id="render-a" decoding="async" alt=""><img id="render-b" decoding="async" alt=""><div class="screen-sheen"></div></div><div class="phone-display" id="phone-display" data-effect="contact" aria-hidden="true"><span>RG</span><small>Contact</small></div><div id="player-indicator" class="player-indicator" aria-hidden="true">OTHERSELF</div><div id="clock-display" class="clock-display" aria-hidden="true"></div><div class="resume-print" id="resume-print" aria-hidden="true">
+  <figure class="resume-photo"><img src="https://www.raymond144.com/Assets/Headshot.jpg" alt=""><span class="paperclip"></span></figure>
+  <div class="print-name">Raymond Gross</div><div class="print-role">TECHNICAL DESIGNER</div>
+  <p id="print-about"></p>
+</div><div class="day-shadow" aria-hidden="true"></div><div class="button-field" id="buttons"></div><div class="label-field" id="labels" aria-hidden="true"></div></div>
+</div>
+<div class="scene-chrome">
+  <a class="scene-identity" href="./" aria-label="Raymond144, home"><strong>Raymond Gross</strong><span>Technical Designer · Charlotte, NC</span></a>
+  <button class="index-toggle" id="index-toggle" type="button" aria-expanded="false" aria-controls="desk-index"><span class="index-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Desk index</button>
+  <nav class="desk-index" id="desk-index" aria-label="Studio index" hidden>
+    <button data-open="about">About Raymond</button>
+    <button data-open="resume">Experience & résumé</button>
+    <button data-open="professional">Professional work</button>
+    <button data-open="academic">School portfolio</button>
+    <button data-open="visualization">Visualization</button>
+    <button data-open="lab">Drawings & experiments</button>
+    <button data-open="process">Design process</button>
+    <button data-open="music">OTHERSELF music</button>
+    <button data-open="contact">Contact</button>
+  </nav>
+  <div class="scene-hint" id="scene-hint"><span class="desktop-hint">Explore the objects on the desk</span><span class="touch-hint">Swipe to explore · Tap an object</span></div>
+  <div class="lighting-control">
+    <button id="mood-control" class="lighting-switch" type="button" role="switch" aria-checked="false" aria-label="Night mode">
+      <span class="switch-icons" aria-hidden="true"><span class="sun-icon">☀</span><span class="moon-icon">☾</span></span>
+      <span class="switch-track" aria-hidden="true"><span class="switch-knob"><i></i></span></span>
     </button>
-    <button class="folder-tab" onclick="showView('portfolio', this)">
-      <span class="tab-index">02 //</span> Portfolio
-    </button>
-    <button class="folder-tab" onclick="showView('gradschool', this)">
-      <span class="tab-index">03 //</span> Grad School
-    </button>
-    <button class="folder-tab" onclick="showView('personal', this)">
-      <span class="tab-index">04 //</span> Personal Work
-    </button>
-  </div>
-</header>
-
-<!-- ═══════ RESUME ═══════ -->
-<div id="view-resume" class="view active">
-  <div class="resume-wrap">
-
-    <div class="resume-header">
-      <div>
-        <div class="resume-name">Raymond Gross</div>
-        <div class="resume-title">Technical Designer at Gensler &nbsp;·&nbsp; Charlotte, NC</div>
-        <a href="Documents/Raymond_Gross_Resume.pdf" download="Raymond_Gross_Resume.pdf" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--gold);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download PDF Version
-        </a>
-      </div>
-      <div class="resume-contact">
-        <a href="https://www.linkedin.com/in/raymond-gross/" target="_blank" style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
-          <img src="Assets/LinkedinLogo.png" alt="LinkedIn" style="width:16px;height:16px;object-fit:contain;">
-          LinkedIn
-        </a>
-        <a href="mailto:rgross97@gmail.com">rgross97@gmail.com</a>
-
-
-      </div>
-    </div>
-
-    <div class="resume-profile">
-      <div class="section-label">Profile</div>
-      <div class="profile-layout">
-        <div class="profile-headshot">
-          <img src="Assets/Headshot.jpg" alt="Raymond Gross headshot">
-        </div>
-        <div class="profile-text">Architectural designer and Technical Designer at Gensler in Charlotte, with experience across retail, commercial, mixed-use, residential, and community-focused projects. Combines design development, architectural visualization, BIM, and technical problem-solving with a strong foundation in construction documentation and construction administration. Focused on connecting design intent, human experience, and the realities of construction, from early concepts through built work.</div>
-      </div>
-    </div>
-
-    <div class="exp-section">
-      <div class="section-label">Professional Experience</div>
-
-      <!-- Gensler -->
-      <div class="exp-entry open" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <!-- Official Gensler touch icon: https://static2.gensler.com/apple-touch-icon-53557944.svg -->
-            <img src="data:image/svg+xml,%3Csvg%20width%3D%22181%22%20height%3D%22181%22%20viewBox%3D%220%200%20181%20181%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.238281%22%20y%3D%220.980469%22%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2232%22%20fill%3D%22%23E82011%22%2F%3E%0A%3Cpath%20d%3D%22M118.867%20130.239C117.495%20131.781%20110.295%20142.067%2091.2669%20142.753C63.4954%20143.781%2042.2383%20122.867%2042.2383%2090.2957C42.2383%2058.0671%2065.5526%2038.1814%2093.4954%2039.2099C115.61%2040.0671%20129.838%2053.4385%20133.953%2060.1242L114.924%2072.2957C113.21%2069.5528%20106.353%2058.5814%2092.9811%2058.5814C78.2383%2058.5814%2068.2954%2071.6099%2068.2954%2091.3242C68.2954%20109.153%2076.524%20125.439%2092.9811%20125.439C109.781%20125.439%20115.781%20110.353%20115.781%20101.953H93.8383V85.8385H138.238V140.696H120.238L119.038%20130.581H118.867V130.239Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E" alt="Gensler logo">
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Technical Designer</div>
-            <div class="exp-firm">Gensler &nbsp;·&nbsp; Charlotte, NC</div>
-          </div>
-          <div class="exp-date">Jul 2026 – Present</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-desc">Retail and commercial projects through design documentation and construction administration, with an emphasis on constructability, coordination, and design intent.</div>
-            <div class="exp-bullets">
-              <div class="exp-bullet">Develop and update Revit-based design documentation to support retail and commercial projects.</div>
-              <div class="exp-bullet">Review shop drawings and product data against architectural drawings, specifications, and finish schedules; identify discrepancies and document review comments.</div>
-              <div class="exp-bullet">Support technical coordination and construction-phase problem-solving to maintain design intent and resolve documentation issues.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cox -->
-      <div class="exp-entry" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <img src="Assets/CoxLogo.jpg" alt="Cox Architecture & Design logo" onerror="this.style.display='none'">
-            <div style="text-align:center;">
-              <div style="font-family:var(--serif);font-size:20px;color:var(--gold);line-height:1;">C</div>
-              <div style="font-family:var(--mono);font-size:7px;letter-spacing:0.1em;color:var(--ink-muted);margin-top:1px;">COX</div>
-            </div>
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Architectural Designer</div>
-            <div class="exp-firm">Cox Architecture & Design &nbsp;·&nbsp; Charlotte, NC</div>
-          </div>
-          <div class="exp-date">Apr 2025 – Jul 2026</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-desc">Residential renovation and addition projects across all phases — schematic design through construction documentation, supporting design development, client communication, and consultant coordination.</div>
-            <div class="exp-bullets">
-              <div class="exp-bullet">Developed construction documents and translated design concepts into buildable solutions across renovation and addition project types</div>
-              <div class="exp-bullet">Coordinated with clients, contractors, and consultants to maintain project alignment through all phases</div>
-              <div class="exp-bullet">Engaged in structural and construction meetings, contributing to design decisions and problem resolution</div>
-              <div class="exp-bullet">Rebuilt the firm website to improve brand presence, SEO visibility, and client engagement</div>
-              <div class="exp-bullet">Developed a custom digital intake and project routing system using Google Sheets, Drive, and automated workflows</div>
-              <div class="exp-bullet">Produced 3D models and AI-assisted visualizations to communicate design intent and support client presentations</div>
-              <div class="exp-bullet">Built internal project templates and organizational systems from the ground up, establishing consistent workflows where none previously existed</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cooper Carry -->
-      <div class="exp-entry" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <img src="Assets/CCLogo.jpg" alt="Cooper Carry logo" onerror="this.style.display='none'">
-            <div style="text-align:center;">
-              <div style="font-family:var(--serif);font-size:14px;color:#7ab0d4;line-height:1;letter-spacing:0.02em;">CC</div>
-              <div style="font-family:var(--mono);font-size:6px;letter-spacing:0.08em;color:var(--ink-muted);margin-top:2px;">COOPER</div>
-            </div>
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Architectural Designer</div>
-            <div class="exp-firm">Cooper Carry &nbsp;·&nbsp; Charlotte, NC</div>
-          </div>
-          <div class="exp-date">May 2022 – Apr 2025</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-desc">Large-scale commercial and mixed-use projects through construction documentation, interdisciplinary coordination, and field support.</div>
-            <div class="exp-bullets">
-              <div class="exp-bullet">Produced Revit-based construction document sets for large-scale commercial projects — coordinating structural, MEP, and consultant teams</div>
-              <div class="exp-bullet">Developed and maintained BIM models to support documentation accuracy and cross-discipline coordination throughout project phases</div>
-              <div class="exp-bullet">Developed design guidelines for retail and residential communities to establish rules and consistency in design language for future projects</div>
-              <div class="exp-bullet">Reviewed shop drawings and submittals, verifying compliance with design intent and project requirements</div>
-              <div class="exp-bullet">Coordinated across internal teams and external consultants to resolve design and documentation conflicts</div>
-              <div class="exp-bullet">Conducted field observations and documentation, identifying discrepancies between design intent and built conditions</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Beau Clowney -->
-      <div class="exp-entry" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <img src="Assets/BCLogo.png" alt="Beau Clowney Architects logo" onerror="this.style.display='none'">
-            <div style="text-align:center;">
-              <div style="font-family:var(--serif);font-size:16px;color:#c4a882;line-height:1;">BC</div>
-              <div style="font-family:var(--mono);font-size:6px;letter-spacing:0.06em;color:var(--ink-muted);margin-top:2px;">CLOWNEY</div>
-            </div>
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Architectural Designer</div>
-            <div class="exp-firm">Beau Clowney Architects &nbsp;·&nbsp; Charleston, SC</div>
-          </div>
-          <div class="exp-date">Jun 2021 – Jan 2022</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-desc">High-end residential architecture — new construction and historic renovations in Charleston, SC.</div>
-            <div class="exp-bullets">
-              <div class="exp-bullet">Produced detailed drawing sets for high-end residential projects, including new construction and historic renovations</div>
-              <div class="exp-bullet">Coordinated with contractors to maintain design intent throughout construction</div>
-              <div class="exp-bullet">Supported design development while balancing preservation requirements with client goals</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SGA NarmourWright -->
-      <div class="exp-entry" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <img src="Assets/SGALogo.jpg" alt="SGA | NarmourWright Design logo" onerror="this.style.display='none'">
-            <div style="text-align:center;">
-              <div style="font-family:var(--mono);font-size:11px;color:#9abf9a;line-height:1;letter-spacing:0.04em;">SGA</div>
-              <div style="font-family:var(--mono);font-size:6px;letter-spacing:0.04em;color:var(--ink-muted);margin-top:2px;">NW DESIGN</div>
-            </div>
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Graduate Intern</div>
-            <div class="exp-firm">SGA | NarmourWright Design &nbsp;·&nbsp; Charleston, SC</div>
-          </div>
-          <div class="exp-date">Jan – Jun 2021</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-bullets">
-              <div class="exp-bullet">Created drawings for commercial, K-12, and multi-family projects</div>
-              <div class="exp-bullet">Assisted with site documentation, measurements, and code analysis</div>
-              <div class="exp-bullet">Collaborated with project teams to support design development and coordination</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Charleston Civic Design Center -->
-      <div class="exp-entry" onclick="toggleExp(this)">
-        <div class="exp-trigger">
-          <div class="company-logo">
-            <img src="Assets/DDLogo.webp" alt="Charleston Civic Design Center logo" onerror="this.style.display='none'">
-            <div style="text-align:center;">
-              <div style="font-family:var(--serif);font-size:13px;color:#a09ab0;line-height:1;">CDC</div>
-            </div>
-          </div>
-          <div class="exp-meta">
-            <div class="exp-role">Graduate Intern</div>
-            <div class="exp-firm">Charleston Design Center &nbsp;·&nbsp; Charleston, SC</div>
-          </div>
-          <div class="exp-date">2018</div>
-          <div class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
-        </div>
-        <div class="exp-panel">
-          <div class="exp-panel-inner">
-            <div class="exp-bullets">
-              <div class="exp-bullet">A division in the City of Charleston Department of Planning, Preservation and Sustainability, answered directly to the Mayor of Charleston</div>
-              <div class="exp-bullet">Contributed to the People Pedal Plan — a municipal bicycle infrastructure initiative</div>
-              <div class="exp-bullet">Assisted in research, planning, and presentation to city leadership</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="edu-section">
-      <div class="section-label">Education</div>
-      <div class="edu-grid">
-
-        <div class="edu-card">
-          <div class="edu-card-header">
-            <div class="edu-logo" style="background:#fff;">
-              <img src="Assets/clemsonlogo.png" alt="Clemson University logo">
-            </div>
-            <div>
-              <div class="edu-degree">Master of Architecture</div>
-              <div class="edu-school">Clemson University</div>
-              <div class="edu-location">Clemson, SC</div>
-            </div>
-          </div>
-          <div class="edu-footer">
-            <div class="edu-years">2019 – 2022</div>
-            <div class="edu-tag">M.Arch</div>
-          </div>
-        </div>
-
-        <div class="edu-card">
-          <div class="edu-card-header">
-            <div class="edu-logo" style="background:#fff;">
-              <img src="Assets/cofclogo.png" alt="College of Charleston logo">
-            </div>
-            <div>
-              <div class="edu-degree">B.A. Historic Preservation & Community Planning</div>
-              <div class="edu-school">College of Charleston</div>
-              <div class="edu-location">Charleston, SC</div>
-            </div>
-          </div>
-          <div class="edu-footer">
-            <div class="edu-years">2015 – 2019</div>
-            <div class="edu-tag">B.A.</div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <div>
-      <div class="section-label">Skills</div>
-      <div class="skills-grid">
-
-        <div class="skill-group">
-          <div class="skill-cat">Design</div>
-          <div class="skill-chips">
-            <div class="skill-chip">
-              <img src="Assets/AutocadLogo.webp" alt="AutoCAD">
-              AutoCAD
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/RevitLogo.png" alt="Revit">
-              Revit
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/SketchupLogo.png" alt="SketchUp">
-              SketchUp
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/VectorworksLogo.png" alt="Vectorworks">
-              Vectorworks
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/RhinoLogo.jpg" alt="Rhino">
-              Rhino
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-group">
-          <div class="skill-cat">Visualization & Rendering</div>
-          <div class="skill-chips">
-            <div class="skill-chip">
-              <img src="Assets/LumionLogo.png" alt="Lumion">
-              Lumion
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/twinmotion" alt="Twinmotion" onerror="this.style.display='none'">
-              Twinmotion
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/EnscapeLogo.jpg" alt="Enscape">
-              Enscape
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/MidjourneyLogo.png" alt="Midjourney">
-              Midjourney
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/stablediffusionLogo.png" alt="Stable Diffusion">
-              Stable Diffusion
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/Adobe_Firefly_Logo.svg.png" alt="Adobe Firefly">
-              Adobe Firefly
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-group">
-          <div class="skill-cat">Technology</div>
-          <div class="skill-chips">
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/html5" alt="HTML5" onerror="this.style.display='none'">
-              HTML
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/css" alt="CSS" onerror="this.style.display='none'">
-              CSS
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" onerror="this.style.display='none'">
-              JavaScript
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/googleappsscript" alt="Google Apps Script" onerror="this.style.display='none'">
-              Apps Script
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/vercel/white" alt="Vercel" onerror="this.style.display='none'">
-              Vercel
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/github/white" alt="GitHub" onerror="this.style.display='none'">
-              GitHub
-            </div>
-            <div class="skill-chip">
-              <img src="https://cdn.simpleicons.org/googlesearchconsole" alt="Google Search Console" onerror="this.style.display='none'">
-              Search Console
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-group">
-          <div class="skill-cat">Adobe Creative Suite</div>
-          <div class="skill-chips">
-            <div class="skill-chip">
-              <img src="Assets/Adobe_Photoshop_CC_icon.svg.png" alt="Photoshop">
-              Photoshop
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/Adobe_Illustrator_CC_icon.svg.png" alt="Illustrator">
-              Illustrator
-            </div>
-            <div class="skill-chip">
-              <img src="Assets/indesignLogo.png" alt="InDesign">
-              InDesign
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-group" style="grid-column: span 2;">
-          <div class="skill-cat">Core Competencies</div>
-          <div class="skill-chips">
-            <div class="skill-chip">Construction documentation</div>
-            <div class="skill-chip">Construction administration</div>
-            <div class="skill-chip">Consultant coordination</div>
-            <div class="skill-chip">Client communication</div>
-            <div class="skill-chip">Code compliance</div>
-            <div class="skill-chip">Design development</div>
-            <div class="skill-chip">BIM workflows</div>
-            <div class="skill-chip">Field observation</div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
+    <button class="lighting-auto" id="lighting-auto" type="button" title="Restore lighting to local time" aria-label="Automatic lighting">AUTO</button>
   </div>
 </div>
-
-<!-- ═══════ PORTFOLIO BOOK ═══════ -->
-<div id="view-portfolio" class="view">
-  <div class="book-scene">
-    <div class="book-ui-label">Professional Portfolio &nbsp;·&nbsp; Click cover to open</div>
-    <a href="Documents/Profession%20Portfolio%202025.pdf" download="Raymond_Gross_Professional_Portfolio_2025.pdf" style="display:inline-flex;align-items:center;gap:6px;margin:6px auto 1.5rem;color:var(--gold);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download Portfolio PDF
-    </a>
-
-    <div class="book-container">
-      <div class="book">
-        <!-- Pages behind cover -->
-        <div class="book-pages" id="bookPages">
-          <div class="page page-left" id="pageLeft" onclick="onPageZoneClick(-1)" title="Previous spread">
-            <div class="page-content">
-              <div class="pdf-page-slot">
-                <canvas id="leftCanvas" class="pdf-canvas"></canvas>
-                <div class="pdf-fallback" id="leftFallback">
-                  <div>PDF preview unavailable when opened as a local file.</div>
-                  <div><a href="Documents/Profession%20Portfolio%202025.pdf" target="_blank">Open portfolio PDF directly →</a></div>
-                </div>
-              </div>
-              <div class="page-num" id="leftPageNum" style="margin-top:8px;align-self:center;">p. 01</div>
-            </div>
-          </div>
-          <div class="page page-right" id="pageRight" onclick="onPageZoneClick(1)" title="Next spread">
-            <div class="page-content">
-              <div class="pdf-page-slot">
-                <canvas id="rightCanvas" class="pdf-canvas"></canvas>
-                <div class="pdf-fallback" id="rightFallback">
-                  <div>—</div>
-                </div>
-              </div>
-              <div class="page-num" id="rightPageNum" style="margin-top:8px;align-self:center;">p. 02</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cover (rendered from PDF page 1) -->
-        <div class="book-cover-wrap" id="bookCoverWrap">
-          <div class="book-cover" onclick="openBook()">
-            <canvas id="coverCanvas" class="cover-canvas"></canvas>
-            <div class="cover-content" id="coverFallback">
-              <div class="cover-mono">Portfolio · 2021 – 2025</div>
-              <div class="cover-title">Raymond<br>Gross</div>
-              <div class="cover-subtitle">Architectural Designer</div>
-              <div class="cover-year">Charlotte, NC</div>
-            </div>
-            <div class="cover-open-hint">Click to open</div>
-          </div>
-          <div class="book-cover-back"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="book-nav" id="bookNav" style="display:none;">
-      <button class="book-nav-btn" id="bookPrev" onclick="turnPage(-1)" disabled>← Prev</button>
-      <div class="book-page-counter" id="bookCounter">Spread 1 of 4</div>
-      <button class="book-nav-btn" id="bookNext" onclick="turnPage(1)">Next →</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════ GRAD SCHOOL BOOK ═══════ -->
-<div id="view-gradschool" class="view">
-  <div class="book-scene">
-    <div class="book-ui-label">Grad School Portfolio &nbsp;·&nbsp; Click cover to open</div>
-    <a href="Documents/Grad%20school%20Portfolio%202022.pdf" download="Raymond_Gross_Grad_School_Portfolio_2022.pdf" style="display:inline-flex;align-items:center;gap:6px;margin:6px auto 1.5rem;color:var(--gold);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download Grad School PDF
-    </a>
-
-    <div class="book-container">
-      <div class="book">
-        <!-- Pages behind cover -->
-        <div class="book-pages" id="gradBookPages">
-          <div class="page page-left" id="gradPageLeft" onclick="onGradPageZoneClick(-1)" title="Previous spread">
-            <div class="page-content">
-              <div class="pdf-page-slot">
-                <canvas id="gradLeftCanvas" class="pdf-canvas"></canvas>
-                <div class="pdf-fallback" id="gradLeftFallback">
-                  <div>PDF preview unavailable when opened as a local file.</div>
-                  <div><a href="Documents/Grad%20school%20Portfolio%202022.pdf" target="_blank">Open grad school PDF directly →</a></div>
-                </div>
-              </div>
-              <div class="page-num" id="gradLeftPageNum" style="margin-top:8px;align-self:center;">p. 01</div>
-            </div>
-          </div>
-          <div class="page page-right" id="gradPageRight" onclick="onGradPageZoneClick(1)" title="Next spread">
-            <div class="page-content">
-              <div class="pdf-page-slot">
-                <canvas id="gradRightCanvas" class="pdf-canvas"></canvas>
-                <div class="pdf-fallback" id="gradRightFallback">
-                  <div>—</div>
-                </div>
-              </div>
-              <div class="page-num" id="gradRightPageNum" style="margin-top:8px;align-self:center;">p. 02</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cover (rendered from PDF page 1) -->
-        <div class="book-cover-wrap" id="gradBookCoverWrap">
-          <div class="book-cover" onclick="openGradBook()">
-            <canvas id="gradCoverCanvas" class="cover-canvas"></canvas>
-            <div class="cover-content" id="gradCoverFallback">
-              <div class="cover-mono">Grad School · 2019 – 2022</div>
-              <div class="cover-title">Raymond<br>Gross</div>
-              <div class="cover-subtitle">M.Arch Portfolio</div>
-              <div class="cover-year">Clemson University</div>
-            </div>
-            <div class="cover-open-hint">Click to open</div>
-          </div>
-          <div class="book-cover-back"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="book-nav" id="gradBookNav" style="display:none;">
-      <button class="book-nav-btn" id="gradBookPrev" onclick="turnGradPage(-1)" disabled>← Prev</button>
-      <div class="book-page-counter" id="gradBookCounter">Spread 1 of 4</div>
-      <button class="book-nav-btn" id="gradBookNext" onclick="turnGradPage(1)">Next →</button>
-    </div>
-  </div>
-</div>
-<!-- ═══════ PERSONAL WORK ═══════ -->
-<div id="view-personal" class="view">
-  <div class="personal-wrap">
-
-    <div class="personal-header">
-      <div class="personal-title">Personal<br>Work</div>
-      <div class="personal-desc">Work from outside the studio.</div>
-    </div>
-
-    <div class="filter-row">
-      <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
-      <button class="filter-btn" onclick="filterGallery('digital', this)">Digital &amp; AI</button>
-      <button class="filter-btn" onclick="filterGallery('render', this)">Renders</button>
-      <button class="filter-btn" onclick="filterGallery('photography', this)">Photography</button>
-      <button class="filter-btn" onclick="filterGallery('drawing', this)">Hand-drawn</button>
-      <button class="filter-btn" onclick="filterGallery('collage', this)">Collage</button>
-    </div>
-
-    <div class="gallery-grid" id="galleryGrid">
-
-      <!-- ── Digital / AI ── -->
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Courtyard House', 'Midjourney · 2024', 'Personal Work/Ai Images/AI_Courtyard House.png')">
-        <div class="gallery-img tall"><img src="Personal Work/Ai Images/AI_Courtyard House.png" alt="Courtyard House" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Courtyard House</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('New Zealand Mountain House', 'Midjourney · 2024', 'Personal Work/Ai Images/AI_New Zealand Mountian House.png')">
-        <div class="gallery-img med"><img src="Personal Work/Ai Images/AI_New Zealand Mountian House.png" alt="New Zealand Mountain House" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">New Zealand Mountain House</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Adaptive Reuse — Urban', 'Midjourney · 2024', 'Personal Work/Ai Images/Adaptive Reuse Urban.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Ai Images/Adaptive Reuse Urban.jpg" alt="Adaptive Reuse — Urban" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Adaptive Reuse — Urban</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Adaptive Reuse', 'Midjourney · 2024', 'Personal Work/Ai Images/Adaptive reuse.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Ai Images/Adaptive reuse.jpg" alt="Adaptive Reuse" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Adaptive Reuse</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Edge Study I', 'Midjourney · 2024', 'Personal Work/Ai Images/Edge 1.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Ai Images/Edge 1.jpg" alt="Edge Study I" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Edge Study I</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Edge Study II', 'Midjourney · 2024', 'Personal Work/Ai Images/Edge 2.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Ai Images/Edge 2.jpg" alt="Edge Study II" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Edge Study II</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Future Memories', 'Midjourney · 2024', 'Personal Work/Ai Images/Future Memories 1.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Ai Images/Future Memories 1.jpg" alt="Future Memories" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Future Memories</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Interior Kitchen', 'Midjourney · 2024', 'Personal Work/Ai Images/Interior Kitchen.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Ai Images/Interior Kitchen.jpg" alt="Interior Kitchen" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Interior Kitchen</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Mid-Century Dream II', 'Midjourney · 2024', 'Personal Work/Ai Images/MidCentury Dream 2.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Ai Images/MidCentury Dream 2.jpg" alt="Mid-Century Dream II" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Mid-Century Dream II</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Mid-Century Dream', 'Midjourney · 2024', 'Personal Work/Ai Images/MidCentury Dream.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Ai Images/MidCentury Dream.jpg" alt="Mid-Century Dream" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Mid-Century Dream</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Mid-Century Modern House', 'Midjourney · 2024', 'Personal Work/Ai Images/MidCentury Modern House.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Ai Images/MidCentury Modern House.jpg" alt="Mid-Century Modern House" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Mid-Century Modern House</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Modern Oasis', 'Midjourney · 2024', 'Personal Work/Ai Images/Modern Oasis.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Ai Images/Modern Oasis.jpg" alt="Modern Oasis" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Modern Oasis</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Mountain House', 'Midjourney · 2024', 'Personal Work/Ai Images/Mountain House.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Ai Images/Mountain House.jpg" alt="Mountain House" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Mountain House</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="digital" onclick="openLightbox('Urban Townhouses', 'Midjourney · 2024', 'Personal Work/Ai Images/Urban Townhouses.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Ai Images/Urban Townhouses.jpg" alt="Urban Townhouses" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Digital / AI</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Urban Townhouses</div><div class="gallery-item-meta">Midjourney · 2024</div></div>
-      </div>
-
-      <!-- ── Renders ── -->
-      <div class="gallery-item" data-cat="render" onclick="openLightbox('Corner Shot', 'Architectural Render', 'Personal Work/Renders/Corner Shot.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Renders/Corner Shot.PNG" alt="Corner Shot" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Render</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Corner Shot</div><div class="gallery-item-meta">Architectural Render</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="render" onclick="openLightbox('Urban Oasis', 'Architectural Render', 'Personal Work/Renders/URBAN OASIS RENDER REDO 1.PNG')">
-        <div class="gallery-img med"><img src="Personal Work/Renders/URBAN OASIS RENDER REDO 1.PNG" alt="Urban Oasis" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Render</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Urban Oasis</div><div class="gallery-item-meta">Architectural Render</div></div>
-      </div>
-
-      <!-- ── Photography ── -->
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/055B7532-92DD-4DD3-97FC-7D4C03614FEB.PNG')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/055B7532-92DD-4DD3-97FC-7D4C03614FEB.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/16846B58-B6A4-4939-B9BD-C25E3203C8A1.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Photography/16846B58-B6A4-4939-B9BD-C25E3203C8A1.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/1938DD75-F1C8-4615-99C3-601B296BE50B.PNG')">
-        <div class="gallery-img med"><img src="Personal Work/Photography/1938DD75-F1C8-4615-99C3-601B296BE50B.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/3C100314-BBF5-4C53-B52D-8A83CE6406D3.PNG')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/3C100314-BBF5-4C53-B52D-8A83CE6406D3.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/5312D450-C94C-4BE7-A793-128360A54377.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Photography/5312D450-C94C-4BE7-A793-128360A54377.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/60729F97-D8B8-4A6A-956D-16047A24DDCD.PNG')">
-        <div class="gallery-img med"><img src="Personal Work/Photography/60729F97-D8B8-4A6A-956D-16047A24DDCD.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/640D9029-A2E8-4CD0-87EC-CCEE79E0C803.PNG')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/640D9029-A2E8-4CD0-87EC-CCEE79E0C803.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/7EA95ADC-FDCA-4350-A821-25986D3725BC.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Photography/7EA95ADC-FDCA-4350-A821-25986D3725BC.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/A718914D-6A0A-475F-B5AB-872DF80DDEB9.PNG')">
-        <div class="gallery-img med"><img src="Personal Work/Photography/A718914D-6A0A-475F-B5AB-872DF80DDEB9.PNG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/B7F16504-ACE8-4F18-87D2-C47641C21A0E.JPG')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/B7F16504-ACE8-4F18-87D2-C47641C21A0E.JPG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/CBE2BAEF-0A5A-4C9B-9515-0DE03779C369.JPG')">
-        <div class="gallery-img tall"><img src="Personal Work/Photography/CBE2BAEF-0A5A-4C9B-9515-0DE03779C369.JPG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Enlight 68', 'Photography', 'Personal Work/Photography/Enlight68.JPG')">
-        <div class="gallery-img med"><img src="Personal Work/Photography/Enlight68.JPG" alt="Enlight 68" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Enlight 68</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Enlight 74', 'Photography', 'Personal Work/Photography/Enlight74.JPG')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/Enlight74.JPG" alt="Enlight 74" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Enlight 74</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/IMG_3948.JPG')">
-        <div class="gallery-img tall"><img src="Personal Work/Photography/IMG_3948.JPG" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/IMG_7680.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Photography/IMG_7680.jpg" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="photography" onclick="openLightbox('Photography', 'Photography', 'Personal Work/Photography/IMG_2353.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Photography/IMG_2353.jpg" alt="Photography" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Photography</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Photography</div><div class="gallery-item-meta">Photography</div></div>
-      </div>
-
-      <!-- ── Drawings ── -->
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/3DAF7951-2485-41A7-831C-BEB125025F93.PNG')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/3DAF7951-2485-41A7-831C-BEB125025F93.PNG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/57ABA509-3DB1-439C-A8D4-9BD7C23BDB66.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/57ABA509-3DB1-439C-A8D4-9BD7C23BDB66.PNG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_0242.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/IMG_0242.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_0512.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/IMG_0512.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_3245.JPG')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/IMG_3245.JPG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_5139.JPG')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/IMG_5139.JPG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_5151.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/IMG_5151.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_8061.JPG')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/IMG_8061.JPG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Legends Never Die', 'Hand-drawn', 'Personal Work/Drawings/Legends Never Die Drawing.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/Legends Never Die Drawing.jpg" alt="Legends Never Die" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Legends Never Die</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/UXBAE9568.JPG')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/UXBAE9568.JPG" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/65837531037__01803C16-63F8-47DE-B127-A4E030921823.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/65837531037__01803C16-63F8-47DE-B127-A4E030921823.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_0095.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/IMG_0095.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_1704.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/IMG_1704.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_1944.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/IMG_1944.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_1947.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/IMG_1947.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_1949.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/IMG_1949.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_1954.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/IMG_1954.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_5766.jpg')">
-        <div class="gallery-img med"><img src="Personal Work/Drawings/IMG_5766.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_8135.jpg')">
-        <div class="gallery-img short"><img src="Personal Work/Drawings/IMG_8135.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <div class="gallery-item" data-cat="drawing" onclick="openLightbox('Drawing', 'Hand-drawn', 'Personal Work/Drawings/IMG_8185.jpg')">
-        <div class="gallery-img tall"><img src="Personal Work/Drawings/IMG_8185.jpg" alt="Drawing" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Hand-drawn</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Drawing</div><div class="gallery-item-meta">Hand-drawn</div></div>
-      </div>
-
-      <!-- ── Collage ── -->
-      <div class="gallery-item" data-cat="collage" onclick="openLightbox('Collage', 'Collage', 'Personal Work/Collage/DB8F9D91-BDF7-4634-A195-D30367844720-18444-0000032DC443FDA9.PNG')">
-        <div class="gallery-img tall"><img src="Personal Work/Collage/DB8F9D91-BDF7-4634-A195-D30367844720-18444-0000032DC443FDA9.PNG" alt="Collage" style="width:100%;height:100%;object-fit:cover;" loading="lazy"></div>
-        <div class="gallery-item-tag">Collage</div>
-        <div class="gallery-overlay"><div class="gallery-item-title">Collage</div><div class="gallery-item-meta">Collage</div></div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ─── LIGHTBOX ─── -->
-<div class="lightbox" id="lightbox" onclick="closeLightboxOutside(event)">
-  <div class="lightbox-inner">
-    <button class="lightbox-close" onclick="closeLightbox()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      Close
-    </button>
-    <div class="lightbox-img" id="lightboxImg">
-      <div class="lightbox-img-placeholder" id="lightboxPlaceholder">Image placeholder</div>
-    </div>
-    <div class="lightbox-meta">
-      <div class="lightbox-title" id="lightboxTitle"></div>
-      <div class="lightbox-info" id="lightboxInfo"></div>
-    </div>
-  </div>
-</div>
-
+<div class="mobile-list" id="mobile" hidden></div>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-inner"><div class="drawer-head"><span>RAYMOND144 / INSIDE THE STUDIO</span><button class="close" id="close" aria-label="Close">&times;</button></div><div id="drawer-content"></div><button class="return" id="return">Return to the desk</button></div></dialog>
+<script src="studio-assets.js"></script>
 <script>
-  // ── Experience accordion ──
-  function toggleExp(entry) {
-    const isOpen = entry.classList.contains('open');
-    entry.classList.toggle('open', !isOpen);
-  }
+const profileStatement='Architectural designer and Technical Designer at Gensler in Charlotte, with experience across retail, commercial, mixed-use, residential, and community-focused projects. Combines design development, architectural visualization, BIM, and technical problem-solving with a strong foundation in construction documentation and construction administration. Focused on connecting design intent, human experience, and the realities of construction, from early concepts through built work.';
+const headshotUrl='https://www.raymond144.com/Assets/Headshot.jpg';
+document.getElementById('print-about').textContent=profileStatement;
+const details={
+ resume:{label:'Résumé',title:'Experience',desc:profileStatement,entries:[['Gensler · Technical Designer','Charlotte, NC · July 2026–present'],['Cox Architecture & Design · Architectural Designer','Charlotte, NC · April 2025–July 2026'],['Cooper Carry · Architectural Designer','Charlotte, NC · May 2022–April 2025'],['Beau Clowney Architects · Architectural Designer','Charleston, SC · June 2021–January 2022'],['SGA | NarmourWright Design · Graduate Intern','Charleston, SC · January–June 2021'],['Clemson University','Master of Architecture'],['College of Charleston','B.A. Historic Preservation & Community Planning'],['Capabilities','BIM, technical documentation, 3D visualization and construction administration.']]},
+ professional:{label:'Professional work',title:'Professional work',desc:'Design that connects the initial idea with the built environment.',entries:[['Retail & commercial','Core and shell design, tenant upfits and construction administration.'],['Residential','New construction, renovations, additions and multifamily experience.'],['Design process','Concept development, technical coordination and documentation.']]},
+ academic:{label:'School portfolio',title:'School portfolio',desc:'A space for design studies, conceptual thinking and architectural exploration.',entries:[['Master of Architecture','Graduate design and architectural studies at Clemson University.'],['Selected academic work','Graduate architecture portfolio, 2019–2022.']]},
+ visualization:{label:'Visualization',title:'Visualization',desc:'Using digital models and imagery to communicate design intent, materials, space and atmosphere.',entries:[['3D modeling','Architectural models and design studies.'],['Architectural rendering','Interior and exterior visualization, lighting and material exploration.']]},
+ lab:{label:'Drawings',title:'The drawing desk',desc:'A rotating collection of drawings from Raymond’s personal work gallery.',entries:[['AI & architecture','Exploring new ways to streamline the BIM and technical design process.'],['Creative experiments','Concepts, digital tools and sketches.']]},
+ about:{label:'About Raymond',title:'Raymond Gross',desc:profileStatement,entries:[['Currently','Technical Designer at Gensler, Charlotte.'],['Interests','Architecture, visualization and creative technology.']]},
+ contact:{label:'Contact',title:'Let’s connect.',desc:'Get in touch with Raymond.',entries:[]},
+ music:{label:'Music',title:'OTHERSELF',desc:'Music written and created with AI, an independent creative outlet.',entries:[]},
+ process:{label:'Design process',title:'From sketch to detail',desc:'A design idea evolves through sketches, models, coordinated drawings and ultimately construction.',entries:[['Concept','Explore possibilities before deciding on a direction.'],['Development','Translate the design intent into coordinated technical information.'],['Construction','Support the team in carrying design intent through to the built work.']]}
+};
+const coord=(p)=>p.map(([x,y])=>(x/1672*100).toFixed(4)+'% '+(y/941*100).toFixed(4)+'%').join(', ');
+const shapes={
+ contact:[[453,635],[463,629],[588,594],[598,594],[604,601],[622,650],[622,659],[613,667],[480,705],[471,702],[463,693]],
+ about:[[749,197],[755,180],[769,172],[772,138],[782,137],[790,180],[803,171],[810,113],[818,115],[816,169],[835,151],[847,164],[837,194],[849,201],[862,205],[871,221],[869,245],[858,258],[836,266],[831,282],[810,298],[777,299],[755,289],[748,273]],
+ music:[[539,300],[583,291],[591,296],[610,369],[604,378],[559,386],[551,380]],
+ clock:[[531,185],[655,165],[670,166],[684,189],[693,225],[688,235],[551,263],[544,257]],
+ tools:[[754,234],[758,201],[767,186],[772,138],[782,137],[790,185],[804,173],[810,116],[818,117],[816,169],[836,151],[846,164],[834,193],[835,229],[824,261],[810,282],[781,287],[765,278]],
+ pen:[[638,328],[657,332],[837,385],[847,392],[832,391],[641,339]],
+ lamp:[[1280,122],[1324,96],[1374,89],[1423,99],[1467,136],[1478,176],[1473,212],[1450,246],[1418,260],[1380,266],[1374,287],[1358,309],[1324,327],[1291,325],[1264,309],[1252,290],[1254,252],[1269,232],[1275,225],[1265,195],[1267,152]],
+ professional:[[226,334],[492,277],[499,286],[589,572],[582,582],[314,665],[307,659]],
+ academic:[[265,708],[435,655],[447,654],[456,665],[510,820],[506,828],[312,881],[304,875]],
+ visualization:[[931,32],[949,30],[1245,109],[1254,119],[1202,243],[1198,251],[1168,407],[1161,414],[866,345],[872,330],[903,174],[907,166]],
+ process:[[1213,340],[1265,315],[1301,325],[1373,299],[1468,216],[1536,209],[1572,280],[1621,430],[1613,438],[1586,445],[1578,476],[1557,480],[1554,562],[1533,596],[1458,567],[1457,535],[1422,527],[1396,501],[1360,489],[1335,508],[1271,496]],
+ resume:[[1230,794],[1272,504],[1276,501],[1330,510],[1357,496],[1380,491],[1392,500],[1396,518],[1417,525],[1466,534],[1434,840],[1229,800]],
+ lab:[[557,419],[1167,381],[1242,822],[556,881]]
+};
+const objects=[
+ {key:'lab',shape:coord(shapes.lab),x:52.8,y:64.2},
+ {key:'contact',shape:coord(shapes.contact),x:31.7,y:70.3},
+ {key:'music',shape:coord(shapes.music),x:34.6,y:42},
+ {key:'pen',shape:coord(shapes.pen),x:44.5,y:42.6},
+ {key:'lamp',shape:coord(shapes.lamp),x:81.6,y:35.5},
+ {key:'clock',shape:coord(shapes.clock),x:36.6,y:28.4},
+ {key:'about',shape:coord(shapes.about),x:48.4,y:32.3},
+ {key:'professional',shape:coord(shapes.professional),x:24.5,y:70.7},
+ {key:'academic',shape:coord(shapes.academic),x:23.3,y:94},
+ {key:'visualization',shape:coord(shapes.visualization),x:63.4,y:45,laptop:true},
+ {key:'process',shape:coord(shapes.process),x:85.4,y:47.3},
+ {key:'resume',shape:coord(shapes.resume),x:80.6,y:91},
+];
+const layers=document.getElementById('layers'),buttons=document.getElementById('buttons'),labels=document.getElementById('labels'),mobile=document.getElementById('mobile');
+let lastFocus=null;
+let lightingOverride=null,currentMood='day';
+const root=document.documentElement,clock=document.getElementById('clock-display'),moodControl=document.getElementById('mood-control');
+const digitSegments=[[0,1,2,4,5,6],[2,5],[0,2,3,4,6],[0,2,3,5,6],[1,2,3,5],[0,1,3,5,6],[0,1,3,4,5,6],[0,2,5],[0,1,2,3,4,5,6],[0,1,2,3,5,6]];
+clock.innerHTML='<span class="led-digit"></span><span class="led-digit"></span><span class="led-colon"><i></i><i></i></span><span class="led-digit"></span><span class="led-digit"></span><span class="led-period"></span>';
+const digitElements=[...clock.querySelectorAll('.led-digit')];digitElements.forEach(d=>{for(let i=0;i<7;i++)d.append(document.createElement('i'))});
+function showClock(h,m){const digits=String(h%12||12).padStart(2,' ')+m;digitElements.forEach((el,k)=>{const set=digitSegments[Number(digits[k])];[...el.children].forEach((segment,i)=>segment.classList.toggle('on',digits[k]!==' '&&set.includes(i)))});clock.querySelector('.led-period').textContent=h>=12?'PM':'AM';}
+function automaticMood(now){const h=now.getHours();return h>=6&&h<18?'day':h>=18&&h<20?'dusk':'night'}
+function updateLighting(){const n=new Date(),h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0'),t=(h%12||12)+':'+m+' '+(h>=12?'PM':'AM');showClock(h,m);currentMood=lightingOverride||automaticMood(n);root.dataset.mood=currentMood;const name={day:'Daylight',dusk:'Dusk',night:'Night'}[currentMood];moodControl.setAttribute('aria-checked',String(currentMood==='night'));moodControl.setAttribute('aria-label','Night mode. '+name+', '+(lightingOverride?'manual':'automatic'));moodControl.dataset.mood=currentMood;const autoButton=document.getElementById('lighting-auto');autoButton.textContent=lightingOverride?'RESET AUTO':'AUTO';autoButton.dataset.active=String(!lightingOverride);autoButton.setAttribute('aria-label',lightingOverride?'Restore automatic lighting':'Automatic lighting active');if(currentMood!=='day')ensureNight();const lampLabel=document.querySelector('.object-label[data-effect="lamp"]');if(lampLabel)lampLabel.textContent=currentMood==='night'?'DAYLIGHT':'NIGHT MODE';const clockLabel=document.querySelector('.object-label[data-effect="clock"]');if(clockLabel)clockLabel.textContent=t+' · '+(lightingOverride?'RESET AUTO':'LOCAL TIME');const clockButton=document.querySelector('[data-key=clock]');if(clockButton)clockButton.setAttribute('aria-label','Local time '+t+'. Click to restore automatic lighting')}
+function toggleLamp(){lightingOverride=currentMood==='night'?'day':'night';updateLighting()}
+function restoreAuto(){lightingOverride=null;updateLighting()}
+let switchDrag=null,skipSwitchClick=false;
+moodControl.addEventListener('pointerdown',e=>{if(e.button!==0)return;switchDrag={id:e.pointerId,x:e.clientX,base:currentMood==='night'?48:currentMood==='dusk'?24:0,moved:false};});
+moodControl.addEventListener('pointermove',e=>{if(!switchDrag||switchDrag.id!==e.pointerId)return;const dx=e.clientX-switchDrag.x;if(Math.abs(dx)>4&&!switchDrag.moved){switchDrag.moved=true;moodControl.setPointerCapture(e.pointerId);moodControl.dataset.dragging='true';}if(switchDrag.moved){switchDrag.value=Math.max(0,Math.min(48,switchDrag.base+dx));moodControl.style.setProperty('--drag-x',switchDrag.value+'px');}});
+moodControl.addEventListener('pointerup',e=>{if(!switchDrag||switchDrag.id!==e.pointerId)return;if(switchDrag.moved){lightingOverride=switchDrag.value>=24?'night':'day';skipSwitchClick=true;setTimeout(()=>skipSwitchClick=false,250);updateLighting();}delete moodControl.dataset.dragging;switchDrag=null;});
+moodControl.addEventListener('pointercancel',()=>{delete moodControl.dataset.dragging;switchDrag=null});
+moodControl.addEventListener('click',()=>{if(skipSwitchClick){skipSwitchClick=false;return}toggleLamp()});document.getElementById('lighting-auto').addEventListener('click',restoreAuto);
+setInterval(updateLighting,1000);
+const nightPhoto=document.getElementById('night-photo');
+function ensureNight(){if(!nightPhoto.getAttribute('src'))nightPhoto.src=nightPhoto.dataset.src}
+nightPhoto.addEventListener('load',()=>{root.dataset.nightPhoto='true'});nightPhoto.addEventListener('error',()=>{nightPhoto.hidden=true});
+const dayPhoto=document.querySelector('.photo');
+function preloadNightWhenIdle(){if(window.requestIdleCallback)requestIdleCallback(ensureNight,{timeout:3500});else setTimeout(ensureNight,1400)}
+if(dayPhoto.complete&&dayPhoto.naturalWidth)preloadNightWhenIdle();else dayPhoto.addEventListener('load',preloadNightWhenIdle,{once:true});
+document.addEventListener('visibilitychange',()=>{root.dataset.pageHidden=String(document.hidden)});
 
-  // ── Gallery filter ──
-  function filterGallery(cat, btn) {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.gallery-item').forEach(item => {
-      if (cat === 'all' || item.dataset.cat === cat) {
-        item.classList.remove('hidden');
-      } else {
-        item.classList.add('hidden');
-      }
-    });
-  }
 
-  // ── View switching ──
-  const viewBg = {
-    resume:     '#b17457',
-    portfolio:  '#d8d2c2',
-    gradschool: '#f9f7f0',
-    personal:   '#4a4947'
-  };
-  const viewLine = {
-    resume:     'rgba(177,116,87,0.2)',
-    portfolio:  'rgba(177,116,87,0.15)',
-    gradschool: 'rgba(177,116,87,0.15)',
-    personal:   'rgba(177,116,87,0.15)'
-  };
+function activate(key,on){document.querySelectorAll('[data-effect="'+key+'"]').forEach(el=>el.classList.toggle('active',on));if(key==='visualization')document.getElementById('render-display').classList.toggle('flicker',on)}
+for(const o of objects){
+ const d=o.key==='lamp'?{label:'Toggle lighting'}:o.key==='clock'?{label:'Local time · Auto'}:o.key==='tools'||o.key==='pen'?{label:'Drawing tools'}:details[o.key];const layer=document.createElement('div');layer.className='object-layer'+(o.laptop?' laptop':['lab','clock','lamp','contact','music'].includes(o.key)?' paper':['tools','pen'].includes(o.key)?' pens':'');layer.style.setProperty('--shape',o.shape);layer.dataset.effect=o.key;layers.append(layer);
+ if(o.screen){const glow=document.createElement('div');glow.className='screen-glow';glow.style.setProperty('--screen',o.screen);glow.dataset.effect=o.key;layers.append(glow)}
+ const b=document.createElement('button');b.className='object';b.dataset.key=o.key;b.style.setProperty('--shape',o.shape);b.setAttribute('aria-label',o.key==='lamp'?'Toggle studio lighting':o.key==='clock'?'Restore automatic lighting using local time':'Open '+d.label);b.type='button';buttons.append(b);
+ const label=document.createElement('div');label.className='object-label';label.dataset.effect=o.key;label.style.setProperty('--x',o.x+'%');label.style.setProperty('--y',o.y+'%');label.textContent=o.key==='contact'?'CONTACT · rgross97@gmail.com':d.label.toUpperCase();labels.append(label);
+ b.addEventListener('pointerenter',()=>activate(o.key,true));b.addEventListener('pointerleave',()=>activate(o.key,false));b.addEventListener('focus',()=>activate(o.key,true));b.addEventListener('blur',()=>activate(o.key,false));b.addEventListener('click',()=>o.key==='lamp'?toggleLamp():o.key==='clock'?restoreAuto():openDrawer(['tools','pen'].includes(o.key)?'process':o.key,b));
+ if(o.key==='tools'||o.key==='pen')continue;const m=document.createElement('button');m.textContent=d.label;m.addEventListener('click',()=>o.key==='lamp'?toggleLamp():o.key==='clock'?restoreAuto():openDrawer(['tools','pen'].includes(o.key)?'process':o.key,m));mobile.append(m)
+}
+updateLighting();
+const dialog=document.getElementById('drawer');
+function randomDrawing(){const pool=[2,9,13,14,15,17,18,19];let last=-1;try{last=Number(localStorage.getItem('studioDrawingLast'))}catch{}const choices=pool.filter(i=>i!==last);const pick=choices[Math.floor(Math.random()*choices.length)];try{localStorage.setItem('studioDrawingLast',String(pick))}catch{}return pick}
+let renderIndex=Math.floor(Math.random()*renders.length),drawIndex=randomDrawing();
+let currentRender=-1,currentDrawing=-1;
+const stage=document.getElementById('stage');
+const planeSpecs=[
+ {id:'drawing-display',corners:[[557,419],[1167,381],[1242,822],[556,881]],width:640,height:480},
+ {id:'render-display',corners:[[938,45],[1240,124],[1193,230],[921,163]],width:328,height:127},
+ {id:'phone-display',corners:[[461,638],[594,600],[615,655],[479,697]],width:140,height:60},
+ {id:'resume-print',corners:[[1280,580],[1450,610],[1423,821],[1247,787]],width:174,height:212}
+];
+function projectPlane(spec){
+ const el=document.getElementById(spec.id),sw=stage.clientWidth,sh=stage.clientHeight;
+ if(!sw||!sh)return;
+ const sc=sw/1672,w=spec.width*sc,h=spec.height*sc;
+ const [p0,p1,p2,p3]=spec.corners.map(([x,y])=>[x*sw/1672,y*sh/941]);
+ const [x0,y0]=p0,[x1,y1]=p1,[x2,y2]=p2,[x3,y3]=p3;
+ const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+ const den=dx1*dy2-dx2*dy1;const g=den?(dx3*dy2-dx2*dy3)/den:0,j=den?(dx1*dy3-dx3*dy1)/den:0;
+ const a=x1-x0+g*x1,b=x3-x0+j*x3,d=y1-y0+g*y1,e=y3-y0+j*y3;
+ const m=[a/w,d/w,0,g/w,b/h,e/h,0,j/h,0,0,1,0,x0,y0,0,1];
+ el.style.width=w+'px';el.style.height=h+'px';el.style.transform='matrix3d('+m.join(',')+')';
+}
+const handMasks=[
+ shapes.contact,
+ [[465,941],[512,894],[544,868],[560,850],[569,830],[579,814],[590,794],[602,774],[614,752],[626,730],[638,712],[650,698],[663,686],[671,681],[680,684],[687,690],[697,680],[707,678],[715,683],[719,693],[730,687],[736,694],[737,701],[733,710],[742,719],[745,728],[736,739],[718,759],[701,778],[685,796],[683,804],[694,806],[707,792],[723,778],[731,776],[737,782],[737,791],[726,805],[709,822],[690,836],[668,846],[648,854],[633,865],[632,880],[622,901],[610,941]],
+ [[982,597],[1000,599],[1017,606],[1022,595],[1039,588],[1051,583],[1064,576],[1074,578],[1083,586],[1094,595],[1105,609],[1117,617],[1123,631],[1125,643],[1133,649],[1132,656],[1123,657],[1117,653],[1118,679],[1120,703],[1126,719],[1138,740],[1149,738],[1165,752],[1179,777],[1193,805],[1205,829],[1222,870],[1242,914],[1261,941],[1124,941],[1110,908],[1098,878],[1086,845],[1076,812],[1074,786],[1087,773],[1094,760],[1085,741],[1065,722],[1051,706],[1040,689],[1031,671],[1023,661],[1015,651],[1009,642],[1006,632],[1010,622],[1006,613],[993,606]],
+ [[540,484],[589,571],[584,582],[543,594]],[[1034,381],[1167,381],[1168,407],[1161,414],[1050,392]]
+];
+const fg=document.getElementById('foreground');
+for(const points of handMasks){for(const mood of ['day','night']){const el=document.createElement('div');el.className='foreground-plane '+mood;el.style.clipPath='polygon('+coord(points)+')';fg.append(el)}}
+function fitArt(img,index){
+ const box=document.getElementById('drawing-display'),w=box.clientWidth,h=box.clientHeight;
+ if(!img.naturalWidth||!w||!h)return;
+ const crop=drawingCrops[index]||[0,0,1,1],[l,t,r,b]=crop,iw=img.naturalWidth,ih=img.naturalHeight,cw=(r-l)*iw,ch=(b-t)*ih,k=Math.min(w*.93/cw,h*.92/ch);
+ img.style.width=iw*k+'px';img.style.height=ih*k+'px';img.style.left=((w-cw*k)/2-l*iw*k)+'px';img.style.top=((h-ch*k)*.72-t*ih*k)+'px';img.style.right='auto';img.style.bottom='auto';img.style.objectFit='fill';
+ // Match white balance and scanned paper brightness for this composite only.
+ // The original image remains untouched in the full-size portfolio gallery.
+ const filters=['brightness(1.06) contrast(1.02)','brightness(1.05) contrast(1.12)','brightness(1.16) contrast(1.16)','brightness(1.38) contrast(1.26)','brightness(1.1) contrast(1.08)','brightness(1.34) contrast(1.44)','brightness(1.35) contrast(1.42)','brightness(1.04) contrast(1.04)','brightness(1.08) contrast(1.08)','brightness(1.16) contrast(1.15)','brightness(1.32) contrast(1.27)','brightness(1.23) contrast(1.33)','brightness(1.36) contrast(1.45)','brightness(1.30) contrast(1.4)','brightness(1.25) contrast(1.38)','brightness(1.27) contrast(1.4)','brightness(1.08) contrast(1.02)','brightness(1.33) contrast(1.5)','brightness(1.12) contrast(1.1)','brightness(1.33) contrast(1.43)'];
+ img.style.filter=filters[index]||'brightness(1.1)';img.style.clipPath='inset('+(t*100)+'% '+((1-r)*100)+'% '+((1-b)*100)+'% '+(l*100)+'%)';img.dataset.artIndex=index;
+}
+function layoutPlanes(){planeSpecs.forEach(projectPlane);document.querySelectorAll('.drawing-display img').forEach(img=>{if(img.dataset.artIndex!==undefined)fitArt(img,Number(img.dataset.artIndex))})}
+new ResizeObserver(layoutPlanes).observe(stage);layoutPlanes();
+function swapMedia(type,list,index){const a=document.getElementById(type+'-a'),b=document.getElementById(type+'-b'),target=a.classList.contains('show')?b:a,other=target===a?b:a,item=list[index];target.onload=()=>{if(type==='draw')fitArt(target,index);target.classList.add('show');other.classList.remove('show');if(type==='render')currentRender=index;else currentDrawing=index};target.onerror=()=>{target.classList.remove('show');if(type==='render'){renderIndex=index}else{drawIndex=index}};target.src=item.url;}
+function advanceRender(){renderIndex=(renderIndex+1)%renders.length;swapMedia('render',renders,renderIndex)}
+function advanceDrawing(){drawIndex=(drawIndex+1)%drawings.length;swapMedia('draw',drawings,drawIndex)}
+swapMedia('render',renders,renderIndex);swapMedia('draw',drawings,drawIndex);
+setInterval(()=>{if(!document.hidden)advanceRender()},8000);setInterval(()=>{if(!document.hidden)advanceDrawing()},75000);
+let activeGallery=null,galleryPosition=0;
+function showGallery(type){activeGallery=type;const data=type==='render'?renders:drawings;galleryPosition=type==='render'?(currentRender<0?renderIndex:currentRender):(currentDrawing<0?drawIndex:currentDrawing);const block=document.createElement('div');block.innerHTML='<div class="gallery-frame"><img id="gallery-img" decoding="async" loading="lazy" alt=""></div><div class="gallery-controls"><button id="gallery-prev" type="button">Previous</button><span id="gallery-caption" class="gallery-caption"></span><button id="gallery-next" type="button">Next</button></div>';document.getElementById('drawer-content').append(block);function renderGallery(){const item=data[galleryPosition];document.getElementById('gallery-img').src=item.url;document.getElementById('gallery-img').alt=item.title;document.getElementById('gallery-caption').textContent=item.title+' · '+item.kind+' · '+(galleryPosition+1)+'/'+data.length}document.getElementById('gallery-prev').onclick=()=>{galleryPosition=(galleryPosition+data.length-1)%data.length;renderGallery()};document.getElementById('gallery-next').onclick=()=>{galleryPosition=(galleryPosition+1)%data.length;renderGallery()};renderGallery()}
+const audio=new Audio();audio.preload='metadata';audio.volume=.7;
+let tracks=[...approvedTracks],trackIndex=0;
+function selectTrack(i,play=false){if(!tracks.length)return;trackIndex=(i+tracks.length)%tracks.length;audio.src=tracks[trackIndex].url;audio.load();if(play)audio.play().catch(()=>{});updatePlayer()}
+function updatePlayer(){const name=document.getElementById('track-name');if(name)name.textContent=tracks.length?tracks[trackIndex].title:'No songs added yet';const play=document.getElementById('music-play');if(play){play.textContent=audio.paused?'Play':'Pause';play.disabled=!tracks.length};const next=document.getElementById('music-next'),prev=document.getElementById('music-prev');if(next)next.disabled=!tracks.length;if(prev)prev.disabled=!tracks.length;const indicator=document.getElementById('player-indicator');indicator.textContent=audio.paused?'OTHERSELF':'PLAYING';const list=document.getElementById('track-list');if(list){list.innerHTML='';tracks.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.title;b.className=i===trackIndex?'selected':'';b.onclick=()=>selectTrack(i,true);list.append(b)})}}
+audio.addEventListener('ended',()=>selectTrack(trackIndex+1,true));audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);
+function openPlayer(){const c=document.createElement('div');c.className='player-card';c.innerHTML='<h3 id="track-name"></h3><div class="player-controls"><button id="music-prev" type="button">Previous</button><button id="music-play" type="button">Play</button><button id="music-next" type="button">Next</button></div><div id="track-list" class="track-list"></div><label class="sound-upload">Add your own audio files for this session<input id="music-files" type="file" accept="audio/*" multiple></label><p class="music-note">No music starts automatically. Add approved track files to test the player; local files stay on your device.</p>';document.getElementById('drawer-content').append(c);document.getElementById('music-prev').onclick=()=>selectTrack(trackIndex-1,!audio.paused);document.getElementById('music-next').onclick=()=>selectTrack(trackIndex+1,!audio.paused);document.getElementById('music-play').onclick=()=>{if(!tracks.length)return;if(!audio.src)selectTrack(trackIndex);if(audio.paused)audio.play().catch(()=>{});else audio.pause()};document.getElementById('music-files').onchange=e=>{const files=Array.from(e.target.files).filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac)$/i.test(f.name));if(!files.length)return;const prior=tracks.length;tracks.push(...files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)})));if(prior===0)selectTrack(0);updatePlayer()};updatePlayer()}
+function openDrawer(key,from){const d=details[key];if(!d)return;lastFocus=from||document.activeElement;document.querySelectorAll('[data-effect].active').forEach(e=>e.classList.remove('active'));const c=document.getElementById('drawer-content');c.innerHTML='<h2 id="drawer-title">'+d.title+'</h2>'+(['resume','about'].includes(key)?'<div class="drawer-profile"><img src="'+headshotUrl+'" alt="Raymond Gross"><p>'+d.desc+'</p></div>':'<p style="margin-top:16px">'+d.desc+'</p>')+(d.entries.length?'<div class="entries">'+d.entries.map(([a,b])=>'<div class="entry"><strong>'+a+'</strong><small>'+b+'</small></div>').join('')+'</div>':'');
+ if(documents[key]){const links=document.createElement('div');links.className='drawer-links';const a=document.createElement('a');a.href=documents[key];a.target='_blank';a.rel='noopener';a.textContent=key==='resume'?'View résumé PDF':key==='professional'?'Open professional portfolio PDF':'Open school portfolio PDF';links.append(a);c.append(links)}
+ if(key==='contact'){const links=document.createElement('div');links.className='drawer-links';[['Email Raymond','mailto:rgross97@gmail.com'],['LinkedIn profile','https://www.linkedin.com/in/raymond-gross/']].forEach(([label,url])=>{const a=document.createElement('a');a.href=url;a.textContent=label;if(!url.startsWith('mailto:')){a.target='_blank';a.rel='noopener'}links.append(a)});c.append(links)}
+ if(key==='visualization')showGallery('render');if(key==='lab')showGallery('draw');if(key==='music')openPlayer();dialog.showModal();document.getElementById('close').focus()}
+function closeDrawer(){dialog.close()}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDrawer(b.dataset.open,b.closest('#desk-index')?document.getElementById('index-toggle'):b)));
+document.getElementById('close').addEventListener('click',closeDrawer);document.getElementById('return').addEventListener('click',closeDrawer);dialog.addEventListener('click',e=>{if(e.target===dialog)closeDrawer()});dialog.addEventListener('close',()=>lastFocus?.focus());
 
-  function showView(id, btn) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.folder-tab').forEach(b => b.classList.remove('active'));
-    document.getElementById('view-' + id).classList.add('active');
-    btn.classList.add('active');
-    document.body.style.background = viewBg[id];
-    document.querySelector('.folder-tabs').style.setProperty('--tab-line', viewLine[id]);
+// Pan the full-bleed scene without distorting the photograph or its hotspots.
+// Keep the same point in view during a device rotation or resize.
+const viewport=document.getElementById('scene-viewport'),indexToggle=document.getElementById('index-toggle'),deskIndex=document.getElementById('desk-index');
+function closeIndex(){deskIndex.hidden=true;indexToggle.setAttribute('aria-expanded','false')}
+indexToggle.addEventListener('click',()=>{const opening=deskIndex.hidden;deskIndex.hidden=!opening;indexToggle.setAttribute('aria-expanded',String(opening))});
+deskIndex.addEventListener('click',e=>{if(e.target.matches('button'))closeIndex()});
+document.addEventListener('pointerdown',e=>{if(!deskIndex.hidden&&!deskIndex.contains(e.target)&&!indexToggle.contains(e.target))closeIndex()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!deskIndex.hidden){closeIndex();indexToggle.focus()}});
+let lastViewportSize=null;
+function centerViewport(){
+ const x=lastViewportSize?(viewport.scrollLeft+lastViewportSize.w/2)/lastViewportSize.sw:.5;
+ const y=lastViewportSize?(viewport.scrollTop+lastViewportSize.h/2)/lastViewportSize.sh:.5;
+ const w=viewport.clientWidth,h=viewport.clientHeight,sw=viewport.scrollWidth,sh=viewport.scrollHeight;
+ viewport.scrollLeft=Math.max(0,x*sw-w/2);viewport.scrollTop=Math.max(0,y*sh-h/2);
+ lastViewportSize={w,h,sw,sh};
+ document.querySelector('.desktop-hint').textContent=(sw-w>50||sh-h>50)?'Drag to explore · Click an object':'Explore the objects on the desk';
+}
+let drag=null,suppressedClick=false;
+viewport.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;suppressedClick=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false}});
+viewport.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>7&&(viewport.scrollWidth>viewport.clientWidth||viewport.scrollHeight>viewport.clientHeight)){drag.moved=true;viewport.classList.add('dragging');viewport.setPointerCapture(e.pointerId);document.querySelectorAll('[data-effect].active').forEach(x=>x.classList.remove('active'))}if(drag.moved){e.preventDefault();viewport.scrollLeft=drag.left-dx;viewport.scrollTop=drag.top-dy}});
+function endDrag(){if(!drag)return;suppressedClick=drag.moved;viewport.classList.remove('dragging');drag=null;setTimeout(()=>suppressedClick=false,80)}
+viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);viewport.addEventListener('lostpointercapture',endDrag);
+viewport.addEventListener('click',e=>{if(suppressedClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+viewport.addEventListener('keydown',e=>{const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(e.target===viewport&&directions[e.key]){e.preventDefault();const [x,y]=directions[e.key];viewport.scrollBy({left:x*viewport.clientWidth*.35,top:y*viewport.clientHeight*.35,behavior:'smooth'})}});
+requestAnimationFrame(centerViewport);window.addEventListener('resize',centerViewport);
 
-    // Render PDF-backed surfaces now that their view is laid out, and start
-    // warming the cache for the first spread so it's ready when the cover opens.
-    if (id === 'portfolio') {
-      requestAnimationFrame(async () => {
-        if (!coverRendered) await renderCover();
-        if (bookOpen) updateSpread();
-        if (portfolioPdf) {
-          const slotEl = document.getElementById('leftCanvas').parentElement;
-          prefetchPages(portfolioPdf, [2, 3, 4, 5], slotEl);
-        }
-      });
-    } else if (id === 'gradschool') {
-      requestAnimationFrame(async () => {
-        if (!gradCoverRendered) await renderGradCover();
-        if (gradBookOpen) updateGradSpread();
-        if (gradPdf) {
-          const slotEl = document.getElementById('gradLeftCanvas').parentElement;
-          prefetchPages(gradPdf, [2, 3, 4, 5], slotEl);
-        }
-      });
-    }
-  }
-
-  // ── PDF-backed book viewer (Portfolio) ──
-  const PORTFOLIO_PDF = 'Documents/Profession%20Portfolio%202025.pdf';
-  const GRADSCHOOL_PDF = 'Documents/Grad%20school%20Portfolio%202022.pdf';
-
-  let bookOpen = false;
-  let currentSpread = 0;
-  let portfolioPdf = null;
-  let portfolioTotalPages = 0;
-  let portfolioTotalSpreads = 0;
-
-  // Mobile single-page mode: currentSpread / gradCurrentSpread are
-  // re-interpreted as a 1-based page index (0 = first interior page, PDF page 2).
-  function isMobileView() {
-    return window.matchMedia('(max-width: 900px)').matches;
-  }
-  function portfolioMaxIndex() {
-    return isMobileView()
-      ? Math.max(0, portfolioTotalPages - 2) // mobile: pages 2..N → index 0..N-2
-      : Math.max(0, portfolioTotalSpreads - 1);
-  }
-  function gradMaxIndex() {
-    return isMobileView()
-      ? Math.max(0, gradTotalPages - 2)
-      : Math.max(0, gradTotalSpreads - 1);
-  }
-
-  // ── PDF render cache ──
-  // Rasterized pages are cached as offscreen canvases keyed by (pdf, pageNum, bucketed size).
-  // Rendering a cached page is an instant drawImage blit; neighboring spreads are prefetched
-  // in the background so clicking Next rarely waits for the PDF worker.
-  const pdfBitmapCache = new Map(); // insertion-ordered → LRU
-  const MAX_CACHE = 16;
-  let _pdfIdCounter = 0;
-  function pdfIdOf(pdf) { return pdf._rgId || (pdf._rgId = 'p' + (++_pdfIdCounter)); }
-  function cacheKey(pdf, pageNum, slotW, slotH) {
-    // Bucket dimensions so sub-pixel layout changes don't thrash the cache.
-    const bw = Math.round(slotW / 20) * 20;
-    const bh = Math.round(slotH / 20) * 20;
-    return pdfIdOf(pdf) + '|' + pageNum + '|' + bw + 'x' + bh;
-  }
-  function cacheEvict() {
-    while (pdfBitmapCache.size > MAX_CACHE) {
-      pdfBitmapCache.delete(pdfBitmapCache.keys().next().value);
-    }
-  }
-
-  async function rasterizePage(pdf, pageNum, slotW, slotH) {
-    if (!slotW || !slotH) return null;
-    const key = cacheKey(pdf, pageNum, slotW, slotH);
-    const hit = pdfBitmapCache.get(key);
-    if (hit) {
-      // LRU touch: move to end of insertion order
-      pdfBitmapCache.delete(key);
-      pdfBitmapCache.set(key, hit);
-      return hit;
-    }
-    const page = await pdf.getPage(pageNum);
-    const baseViewport = page.getViewport({ scale: 1 });
-    const fitScale = Math.min(slotW / baseViewport.width, slotH / baseViewport.height);
-    const dpr = window.devicePixelRatio || 1;
-    const supersample = Math.max(dpr, 2);
-    const viewport = page.getViewport({ scale: fitScale * supersample });
-    const off = document.createElement('canvas');
-    off.width = Math.floor(viewport.width);
-    off.height = Math.floor(viewport.height);
-    off._cssW = baseViewport.width * fitScale;
-    off._cssH = baseViewport.height * fitScale;
-    const ctx = off.getContext('2d', { alpha: false });
-    ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-    try {
-      await page.render({ canvasContext: ctx, viewport }).promise;
-    } catch (e) {
-      if (e && e.name === 'RenderingCancelledException') return null;
-      throw e;
-    }
-    pdfBitmapCache.set(key, off);
-    cacheEvict();
-    return off;
-  }
-
-  // Per-canvas token: if a newer render is issued while we're awaiting, the older
-  // result gets discarded so it can't clobber the visible canvas.
-  const canvasTokens = new WeakMap();
-
-  async function renderPdfPageToCanvas(pdf, pageNum, canvas) {
-    const slot = canvas.parentElement;
-    const slotW = slot.clientWidth;
-    const slotH = slot.clientHeight;
-    if (!slotW || !slotH) return false;
-    const token = (canvasTokens.get(canvas) || 0) + 1;
-    canvasTokens.set(canvas, token);
-    const off = await rasterizePage(pdf, pageNum, slotW, slotH);
-    if (canvasTokens.get(canvas) !== token) return false;
-    if (!off) return false;
-    canvas.width = off.width;
-    canvas.height = off.height;
-    canvas.style.width = off._cssW + 'px';
-    canvas.style.height = off._cssH + 'px';
-    const ctx = canvas.getContext('2d', { alpha: false });
-    ctx.drawImage(off, 0, 0);
-    return true;
-  }
-
-  // Fire-and-forget cache warmers.
-  function prefetchPages(pdf, pageNums, refSlotEl) {
-    if (!pdf || !refSlotEl) return;
-    const slotW = refSlotEl.clientWidth, slotH = refSlotEl.clientHeight;
-    if (!slotW || !slotH) return;
-    for (const n of pageNums) {
-      if (n >= 1 && n <= pdf.numPages) {
-        rasterizePage(pdf, n, slotW, slotH).catch(() => {});
-      }
-    }
-  }
-
-  let coverRendered = false;
-  async function renderCover() {
-    if (!portfolioPdf) return;
-    const canvas = document.getElementById('coverCanvas');
-    const cover = canvas.closest('.book-cover');
-    try {
-      const ok = await renderPdfPageToCanvas(portfolioPdf, 1, canvas);
-      if (ok) {
-        canvas.classList.add('active');
-        if (cover) cover.classList.add('pdf-loaded');
-        coverRendered = true;
-      }
-    } catch (e) {
-      console.error('Cover render failed:', e);
-    }
-  }
-
-  async function loadPortfolioPdf() {
-    if (!window.pdfjsLib) return;
-    try {
-      portfolioPdf = await pdfjsLib.getDocument(PORTFOLIO_PDF).promise;
-      portfolioTotalPages = portfolioPdf.numPages;
-      // Page 1 is the cover; interior spreads start at page 2.
-      portfolioTotalSpreads = Math.max(1, Math.ceil((portfolioTotalPages - 1) / 2));
-      await renderCover();
-      if (bookOpen) updateSpread();
-    } catch (e) {
-      console.error('Portfolio PDF load failed:', e);
-      document.getElementById('leftFallback').classList.add('active');
-      document.getElementById('bookNav').style.display = 'none';
-    }
-  }
-
-  function openBook() {
-    if (bookOpen) return;
-    bookOpen = true;
-    document.getElementById('bookCoverWrap').classList.add('opened');
-    setTimeout(() => {
-      document.getElementById('bookPages').classList.add('visible');
-      document.getElementById('bookNav').style.display = 'flex';
-      updateSpread();
-    }, 500);
-  }
-
-  async function updateSpread() {
-    if (!portfolioPdf) {
-      document.getElementById('leftFallback').classList.add('active');
-      return;
-    }
-    const leftCanvas = document.getElementById('leftCanvas');
-    const rightCanvas = document.getElementById('rightCanvas');
-    const leftFb = document.getElementById('leftFallback');
-    const rightFb = document.getElementById('rightFallback');
-
-    // Clamp into the valid range for the current mode in case the viewport changed.
-    currentSpread = Math.max(0, Math.min(portfolioMaxIndex(), currentSpread));
-
-    if (isMobileView()) {
-      // ── Mobile: one page at a time ──
-      const totalMobilePages = Math.max(1, portfolioTotalPages - 1); // interior pages only
-      const pageNum = currentSpread + 2; // skip the cover
-      const atStart = currentSpread === 0;
-      const atEnd = currentSpread >= totalMobilePages - 1;
-
-      document.getElementById('bookCounter').textContent = 'Page ' + (currentSpread + 1) + ' of ' + totalMobilePages;
-      document.getElementById('bookPrev').disabled = atStart;
-      document.getElementById('bookNext').disabled = atEnd;
-      document.getElementById('pageLeft').classList.toggle('at-bound', atStart);
-      document.getElementById('pageRight').classList.toggle('at-bound', atEnd);
-
-      leftCanvas.style.display = 'block';
-      leftFb.classList.remove('active');
-      document.getElementById('leftPageNum').textContent = 'p. ' + String(pageNum).padStart(2,'0');
-      // right is hidden by CSS, but clear its fallback / number anyway
-      rightFb.classList.remove('active');
-      document.getElementById('rightPageNum').textContent = '';
-
-      await renderPdfPageToCanvas(portfolioPdf, pageNum, leftCanvas).catch(e => console.error(e));
-      prefetchPages(portfolioPdf, [pageNum + 1, pageNum - 1, pageNum + 2], leftCanvas.parentElement);
-      return;
-    }
-
-    // ── Desktop: two-page spread (original behavior) ──
-    // Interior spreads start at PDF page 2 (page 1 is used as the cover).
-    const leftPage = currentSpread * 2 + 2;
-    const rightPage = currentSpread * 2 + 3;
-
-    document.getElementById('bookCounter').textContent = 'Spread ' + (currentSpread + 1) + ' of ' + portfolioTotalSpreads;
-    const atStart = currentSpread === 0;
-    const atEnd = currentSpread >= portfolioTotalSpreads - 1;
-    document.getElementById('bookPrev').disabled = atStart;
-    document.getElementById('bookNext').disabled = atEnd;
-    document.getElementById('pageLeft').classList.toggle('at-bound', atStart);
-    document.getElementById('pageRight').classList.toggle('at-bound', atEnd);
-
-    const jobs = [];
-    if (leftPage <= portfolioTotalPages) {
-      leftCanvas.style.display = 'block';
-      leftFb.classList.remove('active');
-      document.getElementById('leftPageNum').textContent = 'p. ' + String(leftPage).padStart(2,'0');
-      jobs.push(renderPdfPageToCanvas(portfolioPdf, leftPage, leftCanvas).catch(e => console.error(e)));
-    } else {
-      leftCanvas.style.display = 'none';
-      document.getElementById('leftPageNum').textContent = '';
-    }
-    if (rightPage <= portfolioTotalPages) {
-      rightCanvas.style.display = 'block';
-      rightFb.classList.remove('active');
-      document.getElementById('rightPageNum').textContent = 'p. ' + String(rightPage).padStart(2,'0');
-      jobs.push(renderPdfPageToCanvas(portfolioPdf, rightPage, rightCanvas).catch(e => console.error(e)));
-    } else {
-      rightCanvas.style.display = 'none';
-      document.getElementById('rightPageNum').textContent = '';
-    }
-
-    await Promise.all(jobs);
-
-    const slotEl = leftCanvas.parentElement;
-    prefetchPages(portfolioPdf, [
-      (currentSpread + 1) * 2 + 2, (currentSpread + 1) * 2 + 3,
-      (currentSpread - 1) * 2 + 2, (currentSpread - 1) * 2 + 3,
-    ], slotEl);
-  }
-
-  function turnPage(dir) {
-    if (!portfolioPdf) return;
-    currentSpread = Math.max(0, Math.min(portfolioMaxIndex(), currentSpread + dir));
-    updateSpread();
-  }
-  // Half-click handler for the desktop split: suppresses click-to-flip on mobile
-  // (where tap behavior conflicts with swipe).
-  function onPageZoneClick(dir) {
-    if (isMobileView()) return;
-    turnPage(dir);
-  }
-
-  // ── PDF-backed book viewer (Grad School) ──
-  let gradBookOpen = false;
-  let gradCurrentSpread = 0;
-  let gradPdf = null;
-  let gradTotalPages = 0;
-  let gradTotalSpreads = 0;
-
-  let gradCoverRendered = false;
-  async function renderGradCover() {
-    if (!gradPdf) return;
-    const canvas = document.getElementById('gradCoverCanvas');
-    const cover = canvas.closest('.book-cover');
-    try {
-      const ok = await renderPdfPageToCanvas(gradPdf, 1, canvas);
-      if (ok) {
-        canvas.classList.add('active');
-        if (cover) cover.classList.add('pdf-loaded');
-        gradCoverRendered = true;
-      }
-    } catch (e) {
-      console.error('Grad Cover render failed:', e);
-    }
-  }
-
-  async function loadGradPdf() {
-    if (!window.pdfjsLib) return;
-    try {
-      gradPdf = await pdfjsLib.getDocument(GRADSCHOOL_PDF).promise;
-      gradTotalPages = gradPdf.numPages;
-      gradTotalSpreads = Math.max(1, Math.ceil((gradTotalPages - 1) / 2));
-      await renderGradCover();
-      if (gradBookOpen) updateGradSpread();
-    } catch (e) {
-      console.error('Grad school PDF load failed:', e);
-      document.getElementById('gradLeftFallback').classList.add('active');
-      const nav = document.getElementById('gradBookNav');
-      if(nav) nav.style.display = 'none';
-    }
-  }
-
-  function openGradBook() {
-    if (gradBookOpen) return;
-    gradBookOpen = true;
-    document.getElementById('gradBookCoverWrap').classList.add('opened');
-    setTimeout(() => {
-      document.getElementById('gradBookPages').classList.add('visible');
-      document.getElementById('gradBookNav').style.display = 'flex';
-      updateGradSpread();
-    }, 500);
-  }
-
-  async function updateGradSpread() {
-    if (!gradPdf) {
-      document.getElementById('gradLeftFallback').classList.add('active');
-      return;
-    }
-    const leftCanvas = document.getElementById('gradLeftCanvas');
-    const rightCanvas = document.getElementById('gradRightCanvas');
-    const leftFb = document.getElementById('gradLeftFallback');
-    const rightFb = document.getElementById('gradRightFallback');
-
-    gradCurrentSpread = Math.max(0, Math.min(gradMaxIndex(), gradCurrentSpread));
-
-    if (isMobileView()) {
-      const totalMobilePages = Math.max(1, gradTotalPages - 1);
-      const pageNum = gradCurrentSpread + 2;
-      const atStart = gradCurrentSpread === 0;
-      const atEnd = gradCurrentSpread >= totalMobilePages - 1;
-
-      document.getElementById('gradBookCounter').textContent = 'Page ' + (gradCurrentSpread + 1) + ' of ' + totalMobilePages;
-      document.getElementById('gradBookPrev').disabled = atStart;
-      document.getElementById('gradBookNext').disabled = atEnd;
-      document.getElementById('gradPageLeft').classList.toggle('at-bound', atStart);
-      document.getElementById('gradPageRight').classList.toggle('at-bound', atEnd);
-
-      leftCanvas.style.display = 'block';
-      leftFb.classList.remove('active');
-      document.getElementById('gradLeftPageNum').textContent = 'p. ' + String(pageNum).padStart(2,'0');
-      rightFb.classList.remove('active');
-      document.getElementById('gradRightPageNum').textContent = '';
-
-      await renderPdfPageToCanvas(gradPdf, pageNum, leftCanvas).catch(e => console.error(e));
-      prefetchPages(gradPdf, [pageNum + 1, pageNum - 1, pageNum + 2], leftCanvas.parentElement);
-      return;
-    }
-
-    const leftPage = gradCurrentSpread * 2 + 2;
-    const rightPage = gradCurrentSpread * 2 + 3;
-
-    document.getElementById('gradBookCounter').textContent = 'Spread ' + (gradCurrentSpread + 1) + ' of ' + gradTotalSpreads;
-    const atStart = gradCurrentSpread === 0;
-    const atEnd = gradCurrentSpread >= gradTotalSpreads - 1;
-    document.getElementById('gradBookPrev').disabled = atStart;
-    document.getElementById('gradBookNext').disabled = atEnd;
-    document.getElementById('gradPageLeft').classList.toggle('at-bound', atStart);
-    document.getElementById('gradPageRight').classList.toggle('at-bound', atEnd);
-
-    const jobs = [];
-    if (leftPage <= gradTotalPages) {
-      leftCanvas.style.display = 'block';
-      leftFb.classList.remove('active');
-      document.getElementById('gradLeftPageNum').textContent = 'p. ' + String(leftPage).padStart(2,'0');
-      jobs.push(renderPdfPageToCanvas(gradPdf, leftPage, leftCanvas).catch(e => console.error(e)));
-    } else {
-      leftCanvas.style.display = 'none';
-      document.getElementById('gradLeftPageNum').textContent = '';
-    }
-    if (rightPage <= gradTotalPages) {
-      rightCanvas.style.display = 'block';
-      rightFb.classList.remove('active');
-      document.getElementById('gradRightPageNum').textContent = 'p. ' + String(rightPage).padStart(2,'0');
-      jobs.push(renderPdfPageToCanvas(gradPdf, rightPage, rightCanvas).catch(e => console.error(e)));
-    } else {
-      rightCanvas.style.display = 'none';
-      document.getElementById('gradRightPageNum').textContent = '';
-    }
-
-    await Promise.all(jobs);
-
-    const slotEl = leftCanvas.parentElement;
-    prefetchPages(gradPdf, [
-      (gradCurrentSpread + 1) * 2 + 2, (gradCurrentSpread + 1) * 2 + 3,
-      (gradCurrentSpread - 1) * 2 + 2, (gradCurrentSpread - 1) * 2 + 3,
-    ], slotEl);
-  }
-
-  function turnGradPage(dir) {
-    if (!gradPdf) return;
-    gradCurrentSpread = Math.max(0, Math.min(gradMaxIndex(), gradCurrentSpread + dir));
-    updateGradSpread();
-  }
-  function onGradPageZoneClick(dir) {
-    if (isMobileView()) return;
-    turnGradPage(dir);
-  }
-
-  // ── Swipe navigation (mobile) ──
-  function attachSwipe(el, onNext, onPrev) {
-    if (!el) return;
-    let startX = 0, startY = 0, startT = 0, tracking = false;
-    el.addEventListener('touchstart', (e) => {
-      if (!isMobileView() || e.touches.length !== 1) { tracking = false; return; }
-      const t = e.touches[0];
-      startX = t.clientX; startY = t.clientY; startT = Date.now();
-      tracking = true;
-    }, { passive: true });
-    el.addEventListener('touchend', (e) => {
-      if (!tracking) return;
-      tracking = false;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - startX;
-      const dy = t.clientY - startY;
-      const dt = Date.now() - startT;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 800) {
-        if (dx < 0) onNext(); else onPrev();
-      }
-    }, { passive: true });
-  }
-  document.addEventListener('DOMContentLoaded', () => {
-    attachSwipe(document.getElementById('bookPages'), () => turnPage(1), () => turnPage(-1));
-    attachSwipe(document.getElementById('gradBookPages'), () => turnGradPage(1), () => turnGradPage(-1));
-  });
-
-  // Kick off both PDF loads on page load
-  window.addEventListener('load', () => {
-    loadPortfolioPdf();
-    loadGradPdf();
-  });
-
-  // Re-render PDFs on resize so the canvas pixel-density always matches its displayed size.
-  let resizeTimer = null;
-  let lastMobileMode = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const nowMobile = isMobileView();
-      if (lastMobileMode !== null && lastMobileMode !== nowMobile) {
-        if (nowMobile) {
-          currentSpread = currentSpread * 2;
-          gradCurrentSpread = gradCurrentSpread * 2;
-        } else {
-          currentSpread = Math.floor(currentSpread / 2);
-          gradCurrentSpread = Math.floor(gradCurrentSpread / 2);
-        }
-      }
-      lastMobileMode = nowMobile;
-
-      pdfBitmapCache.clear();
-      if (portfolioPdf) {
-        coverRendered = false;
-        renderCover();
-        if (bookOpen) updateSpread();
-      }
-      if (gradPdf) {
-        gradCoverRendered = false;
-        renderGradCover();
-        if (gradBookOpen) updateGradSpread();
-      }
-    }, 150);
-  });
-  lastMobileMode = isMobileView();
-
-  // ── Lightbox ──
-  function openLightbox(title, info, imgSrc) {
-    document.getElementById('lightboxTitle').textContent = title;
-    document.getElementById('lightboxInfo').textContent = info;
-    const imgContainer = document.getElementById('lightboxImg');
-    if (imgSrc) {
-      const img = document.createElement('img');
-      img.src = imgSrc;
-      img.alt = title;
-      imgContainer.innerHTML = '';
-      imgContainer.appendChild(img);
-    } else {
-      imgContainer.innerHTML = '<div class="lightbox-img-placeholder">Image coming soon</div>';
-    }
-    document.getElementById('lightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  function closeLightboxOutside(e) {
-    if (e.target === document.getElementById('lightbox')) closeLightbox();
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeLightbox();
-  });
 </script>
 </body>
 </html>
