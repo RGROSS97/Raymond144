@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inside the Studio | Raymond Gross</title>
-<meta name="description" content="An interactive studio concept for Raymond Gross, technical designer and creative.">
+<meta name="description" content="Explore Raymond Gross’s architectural design, technical experience, visualization, and personal creative work in an interactive studio.">
 <style>
 :root{--ink:#252522;--soft:#77756d;--paper:#f5f3ef;--warm:#dfd2b8;--edge:#dcd7ce;--scene-image:url('desk.webp');--scene-filter:brightness(1);--hover-filter:brightness(1.055);--header:#f8f6f2;--muted:#6e6a60;--nav:#5b574e;--ambient:#a98f6d;--clock-glow:#ece4cf;--clock-background:#171816}
 html[data-mood="dusk"]{--ink:#f0e6d7;--soft:#b7a99a;--paper:#38302c;--edge:#5f5045;--header:#302925;--muted:#c3b4a2;--nav:#d9c9b8;--ambient:#f2b476;--scene-filter:brightness(.79) saturate(.86) sepia(.07);--hover-filter:brightness(.86) saturate(.86) sepia(.07)}
@@ -182,6 +182,15 @@ html[data-mood="night"]{--paper:#22251d;--ink:#f6e8cc;--muted:#cabba1;--edge:#58
 @media(prefers-reduced-motion:reduce){.switch-knob{transition:none}}
 
 </style>
+<link rel="canonical" href="https://www.raymond144.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raymond144 | Inside the Studio">
+<meta property="og:description" content="Architectural design, visualization, and creative exploration by Raymond Gross.">
+<meta property="og:image" content="https://www.raymond144.com/desk.webp">
+<meta name="theme-color" content="#31271c">
+<link rel="icon" type="image/svg+xml" href="studio-mark.svg">
+<link rel="stylesheet" href="flipbook.css">
+<link rel="stylesheet" href="studio-extras.css">
 </head>
 <body>
 <main class="frame" aria-label="Raymond Gross's studio">
@@ -219,6 +228,7 @@ html[data-mood="night"]{--paper:#22251d;--ink:#f6e8cc;--muted:#cabba1;--edge:#58
 </main>
 <dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-inner"><div class="drawer-head"><span>RAYMOND144 / INSIDE THE STUDIO</span><button class="close" id="close" aria-label="Close">&times;</button></div><div id="drawer-content"></div><button class="return" id="return">Return to the desk</button></div></dialog>
 <script src="studio-assets.js"></script>
+<script src="flipbook.js"></script>
 <script>
 const profileStatement='Architectural designer and Technical Designer at Gensler in Charlotte, with experience across retail, commercial, mixed-use, residential, and community-focused projects. Combines design development, architectural visualization, BIM, and technical problem-solving with a strong foundation in construction documentation and construction administration. Focused on connecting design intent, human experience, and the realities of construction, from early concepts through built work.';
 const headshotUrl='https://www.raymond144.com/Assets/Headshot.jpg';
@@ -239,9 +249,9 @@ const shapes={
  contact:[[453,635],[463,629],[588,594],[598,594],[604,601],[622,650],[622,659],[613,667],[480,705],[471,702],[463,693]],
  about:[[749,197],[755,180],[769,172],[772,138],[782,137],[790,180],[803,171],[810,113],[818,115],[816,169],[835,151],[847,164],[837,194],[849,201],[862,205],[871,221],[869,245],[858,258],[836,266],[831,282],[810,298],[777,299],[755,289],[748,273]],
  music:[[539,300],[583,291],[591,296],[610,369],[604,378],[559,386],[551,380]],
- clock:[[531,185],[655,165],[670,166],[684,189],[693,225],[688,235],[551,263],[544,257]],
+ clock:[[507,198],[511,170],[680,147],[696,159],[709,199],[710,238],[698,247],[546,274],[531,269]],
  tools:[[754,234],[758,201],[767,186],[772,138],[782,137],[790,185],[804,173],[810,116],[818,117],[816,169],[836,151],[846,164],[834,193],[835,229],[824,261],[810,282],[781,287],[765,278]],
- pen:[[638,328],[657,332],[837,385],[847,392],[832,391],[641,339]],
+ pen:[[632,327],[648,327],[827,374],[842,382],[841,391],[823,387],[636,338]],
  lamp:[[1280,122],[1324,96],[1374,89],[1423,99],[1467,136],[1478,176],[1473,212],[1450,246],[1418,260],[1380,266],[1374,287],[1358,309],[1324,327],[1291,325],[1264,309],[1252,290],[1254,252],[1269,232],[1275,225],[1265,195],[1267,152]],
  professional:[[226,334],[492,277],[499,286],[589,572],[582,582],[314,665],[307,659]],
  academic:[[265,708],[435,655],[447,654],[456,665],[510,820],[506,828],[312,881],[304,875]],
@@ -304,7 +314,7 @@ for(const o of objects){
 updateLighting();
 const dialog=document.getElementById('drawer');
 function randomDrawing(){const pool=[2,9,13,14,15,17,18,19];let last=-1;try{last=Number(localStorage.getItem('studioDrawingLast'))}catch{}const choices=pool.filter(i=>i!==last);const pick=choices[Math.floor(Math.random()*choices.length)];try{localStorage.setItem('studioDrawingLast',String(pick))}catch{}return pick}
-let renderIndex=Math.floor(Math.random()*renders.length),drawIndex=randomDrawing();
+let renderIndex=(Math.floor(Date.now()/604800000)%renders.length),drawIndex=randomDrawing();
 let currentRender=-1,currentDrawing=-1;
 const stage=document.getElementById('stage');
 const planeSpecs=[
@@ -332,7 +342,7 @@ const handMasks=[
  [[540,484],[589,571],[584,582],[543,594]],[[1034,381],[1167,381],[1168,407],[1161,414],[1050,392]]
 ];
 const fg=document.getElementById('foreground');
-for(const points of handMasks){for(const mood of ['day','night']){const el=document.createElement('div');el.className='foreground-plane '+mood;el.style.clipPath='polygon('+coord(points)+')';fg.append(el)}}
+for(const [maskIndex,points] of handMasks.entries()){for(const mood of ['day','night']){const el=document.createElement('div');el.className='foreground-plane '+mood+(maskIndex===2?' drawing-hand':'');el.style.clipPath='polygon('+coord(points)+')';fg.append(el)}}
 function fitArt(img,index){
  const box=document.getElementById('drawing-display'),w=box.clientWidth,h=box.clientHeight;
  if(!img.naturalWidth||!w||!h)return;
@@ -349,16 +359,16 @@ function swapMedia(type,list,index){const a=document.getElementById(type+'-a'),b
 function advanceRender(){renderIndex=(renderIndex+1)%renders.length;swapMedia('render',renders,renderIndex)}
 function advanceDrawing(){drawIndex=(drawIndex+1)%drawings.length;swapMedia('draw',drawings,drawIndex)}
 swapMedia('render',renders,renderIndex);swapMedia('draw',drawings,drawIndex);
-setInterval(()=>{if(!document.hidden)advanceRender()},8000);setInterval(()=>{if(!document.hidden)advanceDrawing()},75000);
+setInterval(()=>{if(!document.hidden&&!document.querySelector("dialog[open]")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)advanceRender()},8000);setInterval(()=>{if(!document.hidden&&!document.querySelector("dialog[open]")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)advanceDrawing()},75000);
 let activeGallery=null,galleryPosition=0;
 function showGallery(type){activeGallery=type;const data=type==='render'?renders:drawings;galleryPosition=type==='render'?(currentRender<0?renderIndex:currentRender):(currentDrawing<0?drawIndex:currentDrawing);const block=document.createElement('div');block.innerHTML='<div class="gallery-frame"><img id="gallery-img" decoding="async" loading="lazy" alt=""></div><div class="gallery-controls"><button id="gallery-prev" type="button">Previous</button><span id="gallery-caption" class="gallery-caption"></span><button id="gallery-next" type="button">Next</button></div>';document.getElementById('drawer-content').append(block);function renderGallery(){const item=data[galleryPosition];document.getElementById('gallery-img').src=item.url;document.getElementById('gallery-img').alt=item.title;document.getElementById('gallery-caption').textContent=item.title+' · '+item.kind+' · '+(galleryPosition+1)+'/'+data.length}document.getElementById('gallery-prev').onclick=()=>{galleryPosition=(galleryPosition+data.length-1)%data.length;renderGallery()};document.getElementById('gallery-next').onclick=()=>{galleryPosition=(galleryPosition+1)%data.length;renderGallery()};renderGallery()}
 const audio=new Audio();audio.preload='metadata';audio.volume=.7;
 let tracks=[...approvedTracks],trackIndex=0;
 function selectTrack(i,play=false){if(!tracks.length)return;trackIndex=(i+tracks.length)%tracks.length;audio.src=tracks[trackIndex].url;audio.load();if(play)audio.play().catch(()=>{});updatePlayer()}
-function updatePlayer(){const name=document.getElementById('track-name');if(name)name.textContent=tracks.length?tracks[trackIndex].title:'No songs added yet';const play=document.getElementById('music-play');if(play){play.textContent=audio.paused?'Play':'Pause';play.disabled=!tracks.length};const next=document.getElementById('music-next'),prev=document.getElementById('music-prev');if(next)next.disabled=!tracks.length;if(prev)prev.disabled=!tracks.length;const indicator=document.getElementById('player-indicator');indicator.textContent=audio.paused?'OTHERSELF':'PLAYING';const list=document.getElementById('track-list');if(list){list.innerHTML='';tracks.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.title;b.className=i===trackIndex?'selected':'';b.onclick=()=>selectTrack(i,true);list.append(b)})}}
+function updatePlayer(){const name=document.getElementById('track-name');if(name)name.textContent=tracks.length?tracks[trackIndex].title:'Music coming soon';const play=document.getElementById('music-play');if(play){play.textContent=audio.paused?'Play':'Pause';play.disabled=!tracks.length};const next=document.getElementById('music-next'),prev=document.getElementById('music-prev');if(next)next.disabled=!tracks.length;if(prev)prev.disabled=!tracks.length;const indicator=document.getElementById('player-indicator');indicator.textContent=audio.paused?'OTHERSELF':'PLAYING';const list=document.getElementById('track-list');if(list){list.innerHTML='';tracks.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.title;b.className=i===trackIndex?'selected':'';b.onclick=()=>selectTrack(i,true);list.append(b)})}}
 audio.addEventListener('ended',()=>selectTrack(trackIndex+1,true));audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);
-function openPlayer(){const c=document.createElement('div');c.className='player-card';c.innerHTML='<h3 id="track-name"></h3><div class="player-controls"><button id="music-prev" type="button">Previous</button><button id="music-play" type="button">Play</button><button id="music-next" type="button">Next</button></div><div id="track-list" class="track-list"></div><label class="sound-upload">Add your own audio files for this session<input id="music-files" type="file" accept="audio/*" multiple></label><p class="music-note">No music starts automatically. Add approved track files to test the player; local files stay on your device.</p>';document.getElementById('drawer-content').append(c);document.getElementById('music-prev').onclick=()=>selectTrack(trackIndex-1,!audio.paused);document.getElementById('music-next').onclick=()=>selectTrack(trackIndex+1,!audio.paused);document.getElementById('music-play').onclick=()=>{if(!tracks.length)return;if(!audio.src)selectTrack(trackIndex);if(audio.paused)audio.play().catch(()=>{});else audio.pause()};document.getElementById('music-files').onchange=e=>{const files=Array.from(e.target.files).filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac)$/i.test(f.name));if(!files.length)return;const prior=tracks.length;tracks.push(...files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)})));if(prior===0)selectTrack(0);updatePlayer()};updatePlayer()}
-function openDrawer(key,from){const d=details[key];if(!d)return;lastFocus=from||document.activeElement;document.querySelectorAll('[data-effect].active').forEach(e=>e.classList.remove('active'));const c=document.getElementById('drawer-content');c.innerHTML='<h2 id="drawer-title">'+d.title+'</h2>'+(['resume','about'].includes(key)?'<div class="drawer-profile"><img src="'+headshotUrl+'" alt="Raymond Gross"><p>'+d.desc+'</p></div>':'<p style="margin-top:16px">'+d.desc+'</p>')+(d.entries.length?'<div class="entries">'+d.entries.map(([a,b])=>'<div class="entry"><strong>'+a+'</strong><small>'+b+'</small></div>').join('')+'</div>':'');
+function openPlayer(){const c=document.createElement('div');c.className='player-card';c.innerHTML='<div class="artist-wordmark"><span>OTHERSELF</span><small>Independent music</small></div><h3 id="track-name"></h3><div class="player-controls"><button id="music-prev" type="button">Previous</button><button id="music-play" type="button">Play</button><button id="music-next" type="button">Next</button></div><div id="track-list" class="track-list"></div><label class="sound-upload" hidden>Add your own audio files for this session<input id="music-files" type="file" accept="audio/*" multiple></label><p class="music-note">Original songs by OTHERSELF will be available here. No music starts automatically.</p>';document.getElementById('drawer-content').append(c);document.getElementById('music-prev').onclick=()=>selectTrack(trackIndex-1,!audio.paused);document.getElementById('music-next').onclick=()=>selectTrack(trackIndex+1,!audio.paused);document.getElementById('music-play').onclick=()=>{if(!tracks.length)return;if(!audio.src)selectTrack(trackIndex);if(audio.paused)audio.play().catch(()=>{});else audio.pause()};document.getElementById('music-files').onchange=e=>{const files=Array.from(e.target.files).filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac)$/i.test(f.name));if(!files.length)return;const prior=tracks.length;tracks.push(...files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)})));if(prior===0)selectTrack(0);updatePlayer()};updatePlayer()}
+function openDrawer(key,from){const d=details[key];if(!d)return;if(['professional','academic'].includes(key)){document.querySelectorAll('[data-effect].active').forEach(e=>e.classList.remove('active'));window.openPortfolioBook(key,from);return;}lastFocus=from||document.activeElement;document.querySelectorAll('[data-effect].active').forEach(e=>e.classList.remove('active'));const c=document.getElementById('drawer-content');c.innerHTML='<h2 id="drawer-title">'+d.title+'</h2>'+(['resume','about'].includes(key)?'<div class="drawer-profile"><img src="'+headshotUrl+'" alt="Raymond Gross"><p>'+d.desc+'</p></div>':'<p style="margin-top:16px">'+d.desc+'</p>')+(d.entries.length?'<div class="entries">'+d.entries.map(([a,b])=>'<div class="entry"><strong>'+a+'</strong><small>'+b+'</small></div>').join('')+'</div>':'');
  if(documents[key]){const links=document.createElement('div');links.className='drawer-links';const a=document.createElement('a');a.href=documents[key];a.target='_blank';a.rel='noopener';a.textContent=key==='resume'?'View résumé PDF':key==='professional'?'Open professional portfolio PDF':'Open school portfolio PDF';links.append(a);c.append(links)}
  if(key==='contact'){const links=document.createElement('div');links.className='drawer-links';[['Email Raymond','mailto:rgross97@gmail.com'],['LinkedIn profile','https://www.linkedin.com/in/raymond-gross/']].forEach(([label,url])=>{const a=document.createElement('a');a.href=url;a.textContent=label;if(!url.startsWith('mailto:')){a.target='_blank';a.rel='noopener'}links.append(a)});c.append(links)}
  if(key==='visualization')showGallery('render');if(key==='lab')showGallery('draw');if(key==='music')openPlayer();dialog.showModal();document.getElementById('close').focus()}
@@ -393,5 +403,6 @@ viewport.addEventListener('keydown',e=>{const directions={ArrowLeft:[-1,0],Arrow
 requestAnimationFrame(centerViewport);window.addEventListener('resize',centerViewport);
 
 </script>
+<script src="studio-extras.js"></script>
 </body>
 </html>
