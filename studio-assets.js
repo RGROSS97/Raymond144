@@ -31,5 +31,9 @@ const documents={
  professional:publicAsset('Documents/Profession Portfolio 2025.pdf'),
  academic:publicAsset('Documents/Grad school Portfolio 2022.pdf')
 };
-// Approved song media can be added here when supplied.
-const approvedTracks=[];
+// Original OTHERSELF songs and their supplied embedded cover artwork.
+const approvedTracks=[
+ {title:'Good Old Days',url:'music-good-old-days.mp3',cover:'music-good-old-days.webp',duration:206.904},
+ {title:'Make a Move',url:'music-make-a-move.mp3',cover:'music-make-a-move.webp',duration:386.280},
+ {title:'One Of Us',url:'music-one-of-us.mp3',cover:'music-one-of-us.webp',duration:329.904}
+];
