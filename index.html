@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inside the Studio | Raymond Gross</title>
 <meta name="description" content="Explore Raymond Gross’s architectural design, technical experience, visualization, and personal creative work in an interactive studio.">
 <style>
@@ -457,7 +457,7 @@ function syncMusicTransport(){
  if(elapsed&&!seeking)elapsed.textContent=formatMusicTime(time);
  const total=musicEl('music-total');if(total)total.textContent=formatMusicTime(duration);
  const vol=musicEl('music-volume'),volNum=musicEl('music-volume-number');if(vol)vol.value=String(audio.volume);if(volNum)volNum.textContent=Math.round(audio.volume*100)+'%';
- const indicator=musicEl('player-indicator');if(indicator)indicator.textContent=active?'PLAYING':'OTHERSELF';
+ const indicator=musicEl('player-indicator');if(indicator&&indicator.textContent!==(active?'PLAYING':'OTHERSELF'))indicator.textContent=active?'PLAYING':'OTHERSELF';
  const list=musicEl('track-list');if(list)list.querySelectorAll('button').forEach((button,i)=>{button.setAttribute('aria-current',i===trackIndex?'true':'false');button.querySelector('.music-track-n').textContent=i===trackIndex&&active?'▶':String(i+1).padStart(2,'0')});
 }
 function updatePlayer(){
@@ -479,6 +479,7 @@ audio.addEventListener('ended',()=>selectTrack(trackIndex+1,true));
 audio.addEventListener('playing',()=>musicStatus());
 audio.addEventListener('error',()=>{if(loadedTrack!==-1){musicStatus('This track could not load. Select it again or try another song.',true);syncMusicTransport()}});
 function openPlayer(){
+ seeking=false;
  const c=document.createElement('div');c.className='player-card otherplayer';
  c.innerHTML='<div class="music-now"><img id="music-cover" class="music-cover" alt=""><div><div class="music-artist">OTHERSELF</div><h3 id="track-name"></h3><span id="music-index" class="music-index"></span></div></div><div class="music-body"><div class="music-timeline"><input id="music-seek" class="music-seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Playback position" disabled><div class="music-timing"><span id="music-elapsed">0:00</span><span id="music-total">0:00</span></div></div><div class="music-transport"><button id="music-prev" type="button" aria-label="Previous track">Previous</button><button id="music-play" type="button" aria-label="Play music">Play</button><button id="music-next" type="button" aria-label="Next track">Next</button></div><div class="music-volume-row"><label for="music-volume">Volume</label><input id="music-volume" class="music-volume" type="range" min="0" max="1" step=".01" aria-label="Volume"><span id="music-volume-number" class="music-volume-number"></span></div><div id="track-list" class="music-otherplayer-list" aria-label="Tracks"></div><p id="music-status" class="music-status" role="status"></p></div>';
  musicEl('drawer-content').append(c);const list=musicEl('track-list');
