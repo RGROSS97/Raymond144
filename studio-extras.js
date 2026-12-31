@@ -25,6 +25,22 @@ const indexGroups=[
 const originalDrawer=new Set(['resume','professional','academic','visualization','lab','music','about','contact']);
 idx.replaceChildren();
 for(const [group,items] of indexGroups){const label=document.createElement('div');label.className='index-section';label.textContent=group;idx.append(label);for(const [key,title] of items){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{closeIndex();originalDrawer.has(key)?openDrawer(key,idxBtn):openEditorial(key,idxBtn)};idx.append(b)}}
+// The full-bleed desk is the default. A separate fit control lets narrow-screen
+// visitors see every object simultaneously, then return to the immersive view.
+const fitDeskButton=document.createElement('button');
+fitDeskButton.type='button';
+fitDeskButton.textContent='Fit whole desk';
+fitDeskButton.setAttribute('aria-pressed','false');
+idx.append(fitDeskButton);
+fitDeskButton.addEventListener('click',()=>{
+  const viewport=el('scene-viewport'),fitting=viewport.dataset.fit!=='true';
+  if(fitting)viewport.dataset.fit='true';else delete viewport.dataset.fit;
+  fitDeskButton.textContent=fitting?'Return to immersive view':'Fit whole desk';
+  fitDeskButton.setAttribute('aria-pressed',String(fitting));
+  closeIndex();
+  requestAnimationFrame(()=>{centerViewport();document.querySelector('.desktop-hint').textContent=fitting?'Click an object to explore':(viewport.scrollWidth-viewport.clientWidth>50?'Drag to explore · Click an object':'Explore the objects on the desk');document.querySelector('.touch-hint').textContent=fitting?'Tap an object to explore':'Swipe to explore · Tap an object'});
+  idxBtn.focus();
+});
 const editorial=document.createElement('dialog');editorial.id='studio-editorial';editorial.setAttribute('aria-labelledby','editorial-title');editorial.innerHTML='<div class="editorial-bar"><span>RAYMOND144 / STUDIO</span><button type="button" class="close" id="editorial-close" aria-label="Close">&times;</button></div><div id="editorial-body" class="editorial-body"></div>';document.body.append(editorial);
 const content=el('editorial-body');let editorialBack=null,editorialKey=null,internalTransition=false;
 function button(label,action,primary=false){return '<button type="button" class="editorial-btn'+(primary?' primary':'')+'" data-editorial-action="'+esc(action)+'">'+esc(label)+'</button>'}
@@ -80,10 +96,22 @@ function renderLight(){let list=lightType==='photo'?photos:lightType==='drawing'
 function showLight(type,index,from){lightType=type;lightIndex=type==='page'?index-1:index;lightBack=from;renderLight();light.showModal();el('light-close').focus()}
 el('light-close').onclick=()=>light.close();el('light-prev').onclick=()=>{lightIndex--;renderLight()};el('light-next').onclick=()=>{lightIndex++;renderLight()};light.addEventListener('close',()=>lightBack?.focus());light.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!el('light-next').disabled){e.preventDefault();lightIndex++;renderLight()}if(e.key==='ArrowLeft'&&!el('light-prev').disabled){e.preventDefault();lightIndex--;renderLight()}});
 function prop(className,label,imgSrc,action,extra=''){const b=document.createElement('button');b.type='button';b.className='studio-prop '+className;b.setAttribute('aria-label',label);if(imgSrc){const im=document.createElement('img');im.src=imgSrc;im.alt='';im.decoding='async';im.loading='lazy';b.append(im)}if(extra)b.append(document.createTextNode(extra));const l=document.createElement('span');l.className='prop-label';l.textContent=label.toUpperCase();b.append(l);b.onclick=()=>openEditorial(action,b);stage.append(b);return b}
-prop('photo-prop','About Raymond',headshotUrl,'personal');
-prop('postcard-prop','Photography',photos[0].url,'photography');
 prop('ravens-prop','Baltimore Ravens',null,'ravens','RAVENS');
-prop('camera-prop','Photography','studio-camera.webp','photography').querySelector('img').addEventListener('error',e=>e.target.closest('button').remove());
+// Separate real day and night photographic plates, with an independently
+// projected contact/cast shadow so the camera sits on the desk.
+const cameraProp=prop('camera-prop','Photography','studio-camera.webp','photography');
+const cameraDay=cameraProp.querySelector('img');
+cameraDay.className='camera-day';
+cameraDay.addEventListener('error',()=>cameraProp.remove());
+const cameraShadow=document.createElement('img');
+cameraShadow.src='studio-camera.webp';cameraShadow.className='camera-cast-shadow';cameraShadow.alt='';cameraShadow.setAttribute('aria-hidden','true');
+cameraProp.insertBefore(cameraShadow,cameraDay);
+const cameraNight=document.createElement('img');
+cameraNight.className='camera-night';cameraNight.alt='';cameraNight.setAttribute('aria-hidden','true');cameraNight.decoding='async';
+cameraNight.onload=()=>{cameraProp.dataset.nightReady='true'};
+cameraNight.onerror=()=>{cameraNight.remove()};
+cameraNight.src='studio-camera-night.webp';
+cameraProp.insertBefore(cameraNight,cameraProp.querySelector('.prop-label'));
 const initialHash=decodeURIComponent(location.hash.slice(1));if(projects.some(p=>p.slug===initialHash))openEditorial('project:'+initialHash,quick);else if(['overview','selected','process','photography','journal'].includes(initialHash))openEditorial(initialHash,quick);
 // Route the individual desk objects to the richer material without removing the original archives.
 const originalOpen=window.openDrawer;
