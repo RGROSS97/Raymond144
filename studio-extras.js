@@ -25,22 +25,58 @@ const indexGroups=[
 const originalDrawer=new Set(['resume','professional','academic','visualization','lab','music','about','contact']);
 idx.replaceChildren();
 for(const [group,items] of indexGroups){const label=document.createElement('div');label.className='index-section';label.textContent=group;idx.append(label);for(const [key,title] of items){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{closeIndex();originalDrawer.has(key)?openDrawer(key,idxBtn):openEditorial(key,idxBtn)};idx.append(b)}}
-// The full-bleed desk is the default. A separate fit control lets narrow-screen
-// visitors see every object simultaneously, then return to the immersive view.
+// Phone studio: the same photographic canvas, sized for the available viewport.
+const sceneViewport=el('scene-viewport');
 const fitDeskButton=document.createElement('button');
 fitDeskButton.type='button';
 fitDeskButton.textContent='Fit whole desk';
 fitDeskButton.setAttribute('aria-pressed','false');
 idx.append(fitDeskButton);
-fitDeskButton.addEventListener('click',()=>{
-  const viewport=el('scene-viewport'),fitting=viewport.dataset.fit!=='true';
-  if(fitting)viewport.dataset.fit='true';else delete viewport.dataset.fit;
-  fitDeskButton.textContent=fitting?'Return to immersive view':'Fit whole desk';
-  fitDeskButton.setAttribute('aria-pressed',String(fitting));
-  closeIndex();
-  requestAnimationFrame(()=>{centerViewport();document.querySelector('.desktop-hint').textContent=fitting?'Click an object to explore':(viewport.scrollWidth-viewport.clientWidth>50?'Drag to explore · Click an object':'Explore the objects on the desk');document.querySelector('.touch-hint').textContent=fitting?'Tap an object to explore':'Swipe to explore · Tap an object'});
-  idxBtn.focus();
-});
+const mobileDock=document.createElement('nav');
+mobileDock.className='mobile-dock';
+mobileDock.setAttribute('aria-label','Mobile studio navigation');
+mobileDock.innerHTML='<div class="mobile-zones" role="group" aria-label="Desk views"><button type="button" data-zone="0" aria-pressed="false" aria-label="Explore portfolio side">Portfolio</button><button type="button" data-zone="1" aria-pressed="true" aria-label="Explore the drawing desk">Drawing</button><button type="button" data-zone="2" aria-pressed="false" aria-label="Explore the studio side">Studio</button><button type="button" id="mobile-fit" aria-pressed="false" aria-label="Fit whole desk">Full desk</button></div><div class="mobile-shortcuts" role="group" aria-label="Portfolio shortcuts"><button type="button" data-mobile-open="overview" aria-label="At a glance">Overview</button><button type="button" data-mobile-open="professional" aria-label="Open professional portfolio">Work</button><button type="button" data-mobile-open="academic" aria-label="Open school portfolio">School</button><button type="button" data-mobile-open="resume" aria-label="Open experience and résumé">Résumé</button><button type="button" data-mobile-open="contact" aria-label="Open contact information">Contact</button></div>';
+chrome.append(mobileDock);
+const mobileFit=el('mobile-fit'),zoneButtons=[...mobileDock.querySelectorAll('[data-zone]')];
+const mobileMusic=document.createElement('button');
+mobileMusic.type='button';mobileMusic.className='mobile-music';mobileMusic.textContent='♫ Music';mobileMusic.setAttribute('aria-label','Open OTHERSELF music player');mobileMusic.onclick=()=>openDrawer('music',mobileMusic);chrome.append(mobileMusic);
+new MutationObserver(()=>{const active=el('player-indicator').textContent==='PLAYING';mobileMusic.dataset.playing=String(active);mobileMusic.textContent=active?'♫ Playing':'♫ Music';mobileMusic.setAttribute('aria-label',active?'Open playing music controls':'Open OTHERSELF music player')}).observe(el('player-indicator'),{childList:true,characterData:true,subtree:true});
+function syncMobileViews(){
+ const fitting=sceneViewport.dataset.fit==='true',limit=Math.max(0,sceneViewport.scrollWidth-sceneViewport.clientWidth);
+ const zone=limit>1?Math.round(sceneViewport.scrollLeft/limit*2):1;
+ zoneButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!fitting&&i===zone)));
+ mobileFit.textContent=fitting?'Explore':'Full desk';mobileFit.setAttribute('aria-label',fitting?'Return to immersive view':'Fit whole desk');mobileFit.setAttribute('aria-pressed',String(fitting));
+}
+function setDeskFit(fitting){
+ if(fitting)sceneViewport.dataset.fit='true';else delete sceneViewport.dataset.fit;
+ fitDeskButton.textContent=fitting?'Return to immersive view':'Fit whole desk';
+ fitDeskButton.setAttribute('aria-pressed',String(fitting));
+ closeIndex();
+ requestAnimationFrame(()=>{
+  centerViewport();
+  document.querySelector('.desktop-hint').textContent=fitting?'Click an object to explore':(sceneViewport.scrollWidth-sceneViewport.clientWidth>50?'Drag to explore · Click an object':'Explore the objects on the desk');
+  document.querySelector('.touch-hint').textContent=fitting?'Tap an object to explore':'Swipe to explore · Tap an object';
+  syncMobileViews();
+ });
+}
+fitDeskButton.addEventListener('click',()=>{setDeskFit(sceneViewport.dataset.fit!=='true');idxBtn.focus({preventScroll:true})});
+mobileFit.addEventListener('click',()=>setDeskFit(sceneViewport.dataset.fit!=='true'));
+zoneButtons.forEach(b=>b.addEventListener('click',()=>{
+ if(sceneViewport.dataset.fit==='true')setDeskFit(false);
+ closeIndex();requestAnimationFrame(()=>{
+  const limit=Math.max(0,sceneViewport.scrollWidth-sceneViewport.clientWidth);
+  sceneViewport.scrollTo({left:limit*Number(b.dataset.zone)/2,top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  syncMobileViews();
+ });
+}));
+mobileDock.querySelectorAll('[data-mobile-open]').forEach(b=>b.addEventListener('click',()=>{
+ const key=b.dataset.mobileOpen;closeIndex();if(key==='overview')openEditorial('overview',b);else openDrawer(key,b);
+}));
+let pendingMobileSync=false;
+function scheduleMobileSync(){if(pendingMobileSync)return;pendingMobileSync=true;requestAnimationFrame(()=>{pendingMobileSync=false;syncMobileViews()})}
+sceneViewport.addEventListener('scroll',scheduleMobileSync,{passive:true});
+new ResizeObserver(scheduleMobileSync).observe(sceneViewport);
+requestAnimationFrame(syncMobileViews);
 const editorial=document.createElement('dialog');editorial.id='studio-editorial';editorial.setAttribute('aria-labelledby','editorial-title');editorial.innerHTML='<div class="editorial-bar"><span>RAYMOND144 / STUDIO</span><button type="button" class="close" id="editorial-close" aria-label="Close">&times;</button></div><div id="editorial-body" class="editorial-body"></div>';document.body.append(editorial);
 const content=el('editorial-body');let editorialBack=null,editorialKey=null,internalTransition=false;
 function button(label,action,primary=false){return '<button type="button" class="editorial-btn'+(primary?' primary':'')+'" data-editorial-action="'+esc(action)+'">'+esc(label)+'</button>'}
