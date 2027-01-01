@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="https://www.raymond144.com/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inside the Studio | Raymond Gross</title>
 <meta name="description" content="Explore Raymond Gross’s architectural design, technical experience, visualization, and personal creative work in an interactive studio.">
@@ -249,13 +250,825 @@ html[data-mood="night"]{--paper:#22251d;--ink:#f6e8cc;--muted:#cabba1;--edge:#58
 <meta property="og:image" content="https://www.raymond144.com/desk.webp">
 <meta name="theme-color" content="#31271c">
 <link rel="icon" type="image/svg+xml" href="studio-mark.svg">
-<link rel="stylesheet" href="flipbook.css">
-<link rel="stylesheet" href="studio-extras.css">
+<style>
+/* Bound portfolio reader: independent from the studio's asset-heavy scene. */
+dialog#portfolio-book{width:min(96vw,1520px);height:94dvh;max-width:none;max-height:none;margin:auto;inset:0;padding:0;overflow:hidden;border:1px solid #ae8e5d70;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#3c362b,#201e1a 82%);color:#f8ead1;box-shadow:0 30px 100px #000b}
+dialog#portfolio-book[open]{animation:bookOpen .38s ease-out}
+dialog#portfolio-book::backdrop{background:rgba(17,14,11,.72);backdrop-filter:blur(5px)}
+@keyframes bookOpen{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.folio-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.folio-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px clamp(14px,2vw,30px);border-bottom:1px solid #bca87c33;background:#1e1b17c0}
+.folio-head h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2vw,28px);font-weight:400;letter-spacing:-.025em;margin:0;color:#f8ead1}
+.folio-meta{display:block;font:12px/1.4 "Courier New",monospace;letter-spacing:.08em;text-transform:uppercase;color:#c4ab7b;margin-top:4px}
+.folio-head-actions{display:flex;align-items:center;gap:8px}
+.folio-btn,.folio-download,.folio-select{border:1px solid #ad95675c;border-radius:3px;background:#28251f;color:#f7e7c9;padding:10px 14px;text-decoration:none;font:500 14px/1.2 Arial,sans-serif;white-space:nowrap;min-height:42px}
+.folio-btn:hover,.folio-download:hover,.folio-select:hover{border-color:#e6c689;background:#40372a}
+.folio-btn:disabled{opacity:.35;cursor:default}
+.folio-close{min-width:42px;font-size:22px;padding:5px 10px;line-height:1}
+.folio-window{position:relative;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:18px;scrollbar-color:#9a825c #28231d;touch-action:pan-y}
+.folio-window[data-zoom="true"]{touch-action:pan-x pan-y}
+.folio-center{margin:auto;flex:none;position:relative;perspective:2000px;box-shadow:0 3px 0 #d7c9ae,0 6px 0 #ac9675,0 9px 0 #716146,0 20px 48px #000a}
+.folio-pages{display:flex;width:100%;height:100%;overflow:hidden;background:#f9f7f2;position:relative;isolation:isolate}
+.folio-page{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;background:white}
+.folio-pages[data-spread="true"] .folio-page{width:50%}
+.folio-pages[data-spread="true"]:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:24px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,#00000012 40%,#00000038 49%,#fff5 52%,transparent);z-index:2}
+.folio-turn{position:absolute;top:0;height:100%;z-index:4;pointer-events:none;backface-visibility:hidden;box-shadow:8px 1px 22px #0006;animation:turnForward .55s cubic-bezier(.38,.05,.55,.97) both}
+.folio-turn.backward{animation-name:turnBackward;transform-origin:right center}
+.folio-turn.forward{transform-origin:left center}
+.folio-turn:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,#16120b44);animation:turnShade .55s both}
+@keyframes turnForward{from{transform:rotateY(0deg)}to{transform:rotateY(-180deg)}}
+@keyframes turnBackward{from{transform:rotateY(0deg)}to{transform:rotateY(180deg)}}
+@keyframes turnShade{from{opacity:0}40%{opacity:1}to{opacity:0}}
+.folio-loading{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;color:#f6e6c7;text-shadow:0 2px 10px #000;font-size:14px;background:#201b1550}
+.folio-loading[hidden]{display:none}
+.folio-footer{border-top:1px solid #bca87c33;background:#1e1b17e0;padding:12px clamp(12px,2vw,30px) max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.folio-footer .folio-btn:first-child{justify-self:start}
+.folio-footer .folio-btn:last-child{justify-self:end}
+.folio-navigation{display:flex;align-items:center;justify-content:center;gap:11px;text-align:center}
+.folio-status{font:14px/1.3 "Courier New",monospace;min-width:105px;color:#e5cfaa}
+.folio-select{max-width:111px;padding:8px;color:#e7d6b7}
+.folio-keys{font:12px/1.2 "Courier New",monospace;color:#b9a27b;white-space:nowrap}
+.folio-download{padding:10px 12px}
+@media(max-width:720px){dialog#portfolio-book{width:100%;height:100dvh;border:0;border-radius:0}.folio-head{padding:12px}.folio-head-actions{gap:5px}.folio-download{font-size:12px;padding:10px 8px}.folio-btn{padding:9px 11px}.folio-window{padding:10px}.folio-footer{gap:5px;padding:9px 8px max(9px,env(safe-area-inset-bottom))}.folio-navigation{gap:5px;flex-direction:column}.folio-keys{display:none}.folio-status{min-width:0;font-size:12px}.folio-select{min-height:35px;font-size:12px;padding:6px}.folio-head h2{font-size:20px}.folio-meta{font-size:10px;letter-spacing:.04em}.folio-head .folio-btn:not(.folio-close){font-size:12px;padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){dialog#portfolio-book[open]{animation:none}.folio-turn{animation:none;display:none}}
+
+/* A compact, safe-area-aware reader for touch screens and landscape phones. */
+@media(max-width:820px),(max-height:520px) and (orientation:landscape){
+ dialog#portfolio-book{height:100dvh;width:100vw;border:0;border-radius:0}
+ .folio-head{padding:calc(9px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 9px max(10px,env(safe-area-inset-left));gap:8px;min-width:0}
+ .folio-head>div:first-child{min-width:0}
+ .folio-head h2{font-size:clamp(16px,4.7vw,21px);line-height:1.12;overflow-wrap:break-word}
+ .folio-meta{font-size:10px;line-height:1.25;letter-spacing:.01em}
+ .folio-head-actions{flex:none;gap:5px}
+ .folio-btn,.folio-download,.folio-select{min-height:44px}
+ .folio-head .folio-btn:not(.folio-close),.folio-download{font-size:12px;padding:8px;min-width:44px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+ .folio-close{min-width:44px;padding:5px}
+ .folio-window{padding:10px}
+ .folio-footer{grid-template-columns:1fr minmax(92px,auto) 1fr;padding:8px max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));gap:6px}
+ .folio-footer .folio-btn{min-height:44px;font-size:13px;padding:9px 10px}
+ .folio-navigation{gap:5px;flex-direction:column}
+ .folio-status{font-size:12px;min-width:0}
+ .folio-select{min-height:44px;font-size:12px;max-width:105px}
+ .folio-keys{display:block;font-size:10px;letter-spacing:-.02em;white-space:normal}
+}
+@media(max-width:360px){
+ .folio-head-actions{gap:3px}
+ .folio-head .folio-btn:not(.folio-close),.folio-download{padding:6px;min-width:42px}
+ .folio-head h2{font-size:16px}
+ .folio-footer .folio-btn{font-size:12px;padding:9px 7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .folio-head{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+ .folio-footer{padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .folio-navigation{flex-direction:row;gap:9px}
+ .folio-keys{display:none}
+}
+
+</style>
+<style>
+/* A quieter, more editorial layer above the photographic studio. */
+:root{--bronze:#be9b60;--panel:#f4eddf}
+html[data-mood="night"]{--panel:#252820}
+html[data-mood="dusk"]{--panel:#372d24}
+.scene-chrome:before{height:138px;background:linear-gradient(180deg,#100d09e0,#100d09a1 35%,#100d092d 76%,transparent)}
+.scene-identity strong{font-size:clamp(22px,2.25vw,34px);letter-spacing:-.035em}
+.scene-identity span{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.035em;font-weight:500}
+.scene-identity{gap:6px}
+.scene-identity .signature{font:10px/1.3 "Courier New",monospace;letter-spacing:.18em;color:#d9be91;text-transform:uppercase}
+.quick-view{position:absolute;right:163px;top:max(20px,env(safe-area-inset-top));pointer-events:auto;min-height:43px;display:flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:4px;border:1px solid #e0cba077;background:#e9d4ac;color:#292218;font:600 13px/1.25 Arial,sans-serif;box-shadow:0 3px 18px #0003}
+.quick-view:hover{background:#fff1d6}
+.desk-index{width:min(300px,calc(100vw - 32px));padding:12px}
+.desk-index .index-section{font:10px/1.4 "Courier New",monospace;letter-spacing:.14em;color:#c5a978;text-transform:uppercase;padding:12px 12px 5px;margin-top:4px;border-top:1px solid #c5a97836}
+.desk-index .index-section:first-child{border-top:0;padding-top:3px;margin:0}
+.desk-index button{font-family:Arial,sans-serif;font-weight:500;font-size:13px;padding:10px 12px}
+.clock-display,html[data-mood="night"] .clock-display,html[data-mood="dusk"] .clock-display{left:36.8%;top:23.65%;width:7.7cqw;height:2.2cqw;justify-content:center;transform:translate(-50%,-50%) rotate(-9deg);gap:.18cqw;filter:drop-shadow(0 0 .12cqw #ff482755)}
+.led-digit{width:1.02cqw;height:1.92cqw}.led-colon{height:1.92cqw;width:.30cqw;gap:.54cqw}.led-colon i{width:.19cqw;height:.19cqw}.led-period{font-size:.62cqw;margin-bottom:.2cqw}
+.stage{animation:studio-arrival .85s ease-out}
+@keyframes studio-arrival{from{opacity:.50}to{opacity:1}}
+body:has(dialog[open]) .stage *{animation-play-state:paused}
+.drawing-hand{animation:hand-settle 25s ease-in-out infinite;transform-origin:64.7% 65%}
+@keyframes hand-settle{0%,60%,76%,100%{transform:translate(0,0)}65%{transform:translate(.07%,-.08%) rotate(.12deg)}70%{transform:translate(.1%,-.1%) rotate(-.09deg)}}
+html[data-page-hidden="true"] .drawing-hand{animation-play-state:paused}
+.weather-film{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.8s ease;mix-blend-mode:multiply;background:#708195}
+html[data-weather="cloudy"] .weather-film{opacity:.12}
+html[data-weather="fog"] .weather-film{opacity:.16;background:#b8b8af}
+html[data-weather="rain"] .weather-film,html[data-weather="storm"] .weather-film{opacity:.20;background:#5c7587}
+html[data-weather="snow"] .weather-film{opacity:.09;background:#9baeb8}
+html[data-weather="cloudy"] .day-shadow,html[data-weather="fog"] .day-shadow,html[data-weather="rain"] .day-shadow,html[data-weather="snow"] .day-shadow,html[data-weather="storm"] .day-shadow{opacity:.23}
+html[data-mood="night"][data-weather] .weather-film{opacity:.05}
+.season-film{position:absolute;z-index:5;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.13;transition:background 2s}
+html[data-season="autumn"] .season-film{background:#c38b46}
+html[data-season="winter"] .season-film{background:#92a4b6}
+html[data-season="spring"] .season-film{background:#e4dac3}
+html[data-season="summer"] .season-film{background:#ebc489}
+.atmosphere-button{pointer-events:auto;position:absolute;bottom:max(21px,env(safe-area-inset-bottom));left:max(26px,env(safe-area-inset-left));background:#211b16e0;border:1px solid #c5a67475;border-radius:3px;color:#f1dec0;padding:9px 12px;font-size:12px;display:flex;align-items:center;gap:7px}
+.atmosphere-button:hover{background:#44392c}
+.atmosphere-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ad9570}
+.atmosphere-button[data-enabled="true"] .atmosphere-dot{background:#d3b36b;box-shadow:0 0 8px #d3b36b99}
+.studio-prop{position:absolute;z-index:6;pointer-events:auto;display:block;user-select:none;background:none;border:0;padding:0;cursor:pointer;transition:transform .3s cubic-bezier(.2,.72,.32,1);transform-origin:center;color:#fff0cc}
+.studio-prop:focus-visible{outline:2px solid #f9da94;outline-offset:4px}
+.studio-prop img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.studio-prop .prop-label{position:absolute;left:50%;top:102%;transform:translate(-50%,5px);padding:.35cqw .55cqw;background:#2a241de8;border:1px solid #bc9c6f;color:#fce9c5;white-space:nowrap;opacity:0;font:600 0.80cqw "Courier New",monospace;letter-spacing:.08em;transition:.2s}
+.studio-prop:hover .prop-label,.studio-prop:focus-visible .prop-label{opacity:1;transform:translate(-50%,0)}
+.camera-prop{left:19.0%;top:15.0%;width:9.9%;height:13.6%;transform:rotate(-7deg);filter:drop-shadow(.30cqw .34cqw .19cqw #20150c79)}
+.camera-prop:hover{transform:rotate(-5deg) translateY(-.16cqw)}
+.ravens-prop{left:14%;top:85.2%;width:3.1%;aspect-ratio:1;transform:rotate(8deg);background:radial-gradient(circle at 30% 20%,#77628b,#492e61);border:.12cqw solid #c9bda6;border-radius:50%;box-shadow:.12cqw .16cqw .16cqw #180f0aa0;font:700 .44cqw/1 Arial,sans-serif;letter-spacing:.04em;color:#f9e6cd;display:grid;place-content:center;text-shadow:0 1px 1px #30223c}
+.ravens-prop:hover{transform:rotate(3deg)}
+html[data-mood="night"] .studio-prop{filter:brightness(.63) saturate(.7) drop-shadow(.2cqw .4cqw .2cqw #090c11ad)}
+html[data-mood="dusk"] .studio-prop{filter:brightness(.83) saturate(.84)}
+/* Exhibition and quick résumé, using the same material palette as the studio. */
+dialog#studio-editorial{width:min(1100px,94vw);height:min(92dvh,920px);max-width:none;max-height:none;margin:auto;inset:0;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--edge),#938053 45%);border-radius:6px;overflow:auto;box-shadow:0 25px 90px #0008}
+dialog#studio-editorial[open]{animation:folio-reveal .28s ease-out}
+@keyframes folio-reveal{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.editorial-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,50px);background:var(--panel);border-bottom:1px solid var(--edge)}
+.editorial-bar span{font:11px "Courier New",monospace;letter-spacing:.12em;color:var(--muted)}
+.editorial-body{max-width:1100px;margin:auto;padding:clamp(24px,5vw,56px)}
+.editorial-body h1{font:400 clamp(36px,5.3vw,65px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:0 0 14px}
+.editorial-body h2{font:400 clamp(24px,3vw,37px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:38px 0 18px}
+.editorial-body p{color:var(--muted);font:15px/1.75 Arial,sans-serif;max-width:70ch;margin:8px 0 18px}
+.editorial-kicker{font:600 11px/1.4 "Courier New",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.editorial-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,210px);gap:clamp(18px,4vw,46px);align-items:center;padding-bottom:25px;border-bottom:1px solid var(--edge)}
+.editorial-portrait{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%;padding:5px;background:#e7ddc6;box-shadow:2px 4px 14px #0002;transform:rotate(1deg)}
+.editorial-actions{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 8px}
+.editorial-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);padding:12px 15px;color:var(--ink);background:transparent;text-decoration:none;font:600 13px Arial,sans-serif;border-radius:2px;cursor:pointer;text-align:center;min-height:42px}
+.editorial-btn:hover{background:color-mix(in srgb,var(--edge),transparent 55%)}
+.editorial-btn.primary{background:#343a2d;color:#f6eedf;border-color:#343a2d}
+.editorial-btn.primary:hover{background:#4a5140}
+.editorial-btn:disabled{opacity:.5;cursor:default}
+.work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
+.work-card{width:100%;padding:0;background:none;border:1px solid var(--edge);color:var(--ink);text-align:left;overflow:hidden}
+.work-card:hover{border-color:#a08753;box-shadow:0 4px 12px #0001}
+.work-card img{display:block;width:100%;aspect-ratio:1.58;object-fit:contain;background:#ded6c7}
+.work-info{display:block;padding:15px 15px 17px}
+.work-info strong{display:block;font:400 23px/1.15 Georgia,serif;margin:5px 0 7px}
+.work-info small{display:block;font:12px/1.5 Arial,sans-serif;color:var(--muted)}
+.work-info .work-tag{font:10px "Courier New",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.career-list{margin:10px 0;display:grid;gap:0}
+.career-line{border-top:1px solid var(--edge);display:grid;grid-template-columns:145px 1fr;gap:18px;padding:17px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.career-line strong{display:block;color:var(--ink);font:400 19px/1.2 Georgia,serif}
+.career-line small{display:block;margin-top:5px}
+.project-page{display:block;width:100%;border:1px solid var(--edge);margin:16px auto 12px;cursor:zoom-in}
+.project-stages{display:grid;gap:18px}
+.project-stage{border-top:1px solid var(--edge);padding-top:18px}
+.project-stage h3{font:400 23px Georgia,serif;margin:0 0 7px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.photo-print{border:0;background:#eae0ce;padding:7px 7px 17px;cursor:zoom-in;box-shadow:0 3px 8px #0002;transition:transform .2s}
+.photo-print:nth-child(3n+1){transform:rotate(-1deg)}.photo-print:nth-child(3n+2){transform:rotate(1deg)}.photo-print:hover{transform:translateY(-4px)}
+.photo-print img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.lightbox-dialog{background:#171715!important;color:#f1ebdd!important;max-width:none!important;max-height:none!important;width:96vw!important;height:94dvh!important;inset:0!important;margin:auto!important;border-radius:3px;overflow:hidden!important}
+.lightbox-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:15px}
+.lightbox-shell img{width:100%;height:100%;object-fit:contain}
+.lightbox-tools{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lightbox-tools button{color:#f4eadd;border:1px solid #e0d0a94d;background:transparent;padding:10px 14px;border-radius:3px}
+.settings-card{border-top:1px solid var(--edge);padding:18px 0}
+.settings-card h3{font:400 24px Georgia,serif;margin:0 0 5px}
+.settings-card label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink)}
+.settings-card input[type="range"]{width:min(220px,100%);accent-color:#977b4e}
+.settings-card input[type="checkbox"]{width:18px;height:18px;accent-color:#977b4e}
+.status-note{font-size:12px!important;margin-top:10px!important}
+.drawer-inner{background:var(--panel)}
+.drawer-inner p{font-family:Arial,sans-serif;font-size:15px;line-height:1.7}
+.drawer-inner .entry small{line-height:1.6}
+.drawer-profile img{border-color:#eee1cb}
+@media(max-width:720px){
+ .scene-identity{top:16px;left:14px;max-width:calc(100vw - 155px)}.scene-identity strong{font-size:22px;white-space:nowrap}.scene-identity span{font-size:10px;letter-spacing:0}.scene-identity .signature{display:none}
+ .index-toggle{right:14px;top:15px;min-height:39px}
+ .quick-view{top:63px;right:14px;min-height:35px;font-size:11px;padding:8px 11px}
+ .desk-index{top:108px;right:14px;max-height:calc(100svh - 180px)}
+ .scene-hint{bottom:63px;left:14px;max-width:calc(100vw - 125px);font-size:11px}
+ .atmosphere-button{left:14px;bottom:max(17px,env(safe-area-inset-bottom));padding:9px;font-size:11px}
+ dialog#studio-editorial{width:100%;height:100dvh;border:0;border-radius:0}
+ .editorial-bar{padding:12px 16px}
+ .editorial-body{padding:24px 17px}
+ .editorial-intro{grid-template-columns:minmax(0,1fr) 95px;gap:13px;align-items:start}
+ .editorial-intro h1{font-size:38px}
+ .editorial-intro p{font-size:14px}
+ .work-grid{grid-template-columns:1fr;gap:16px}
+ .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .career-line{grid-template-columns:102px 1fr;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.stage,.drawing-hand,dialog#studio-editorial[open]{animation:none!important}.studio-prop:hover{transition:none}}
+.studio-prop{z-index:4}
+@media(max-width:385px){.scene-identity strong{font-size:20px}.scene-identity span{font-size:9px}}
+.artist-wordmark{display:grid;place-content:center;min-height:145px;background:radial-gradient(ellipse at 50% 45%,#394744 0%,#192522 36%,#171a18 75%);color:#f3e6ce;border:1px solid #9d8f7170;margin:-1px -1px 18px;text-align:center;padding:20px;box-shadow:inset 0 0 25px #0009}
+.artist-wordmark span{font:400 clamp(22px,3vw,33px) Georgia,serif;letter-spacing:.17em}
+.artist-wordmark small{font:10px "Courier New",monospace;letter-spacing:.14em;margin-top:9px;color:#c9beaa}
+.sound-upload[hidden]{display:none!important}
+
+/* Optional full composition for unusually tall or narrow viewports. */
+.scene-viewport[data-fit="true"]{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#62452f,#2b2018 80%)}
+.scene-viewport[data-fit="true"] .stage{width:min(100vw,calc(100svh * var(--scene-ratio)));flex:none;margin:0}
+html[data-mood="night"] .scene-viewport[data-fit="true"]{background:radial-gradient(ellipse at center,#323d41,#151a20 80%)}
+.scene-viewport[data-fit="true"] .studio-prop .prop-label{font-size:max(10px,.8cqw)}
+/* Contact and cast shadows are physically separate from the photographic camera.
+   The soft ambient occlusion sits under the base; the directional shadow extends
+   in the direction of the studio's window light. */
+.camera-prop,html[data-mood="night"] .camera-prop,html[data-mood="dusk"] .camera-prop{filter:none}
+.camera-prop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.camera-prop:before{content:'';position:absolute;left:9%;right:5%;bottom:8%;height:35%;background:radial-gradient(ellipse,#191008a6 0%,#2b170c63 46%,transparent 74%);transform:translate(.21cqw,.20cqw) rotate(-2deg);filter:blur(.12cqw);z-index:0;pointer-events:none}
+.camera-prop .camera-cast-shadow{z-index:0;filter:brightness(0) blur(.23cqw);opacity:.39;transform:translate(.44cqw,.53cqw) scale(1.025,.94) skew(-5deg)}
+.camera-prop .camera-day{z-index:1;opacity:1;filter:sepia(.10) saturate(.93) brightness(.97) drop-shadow(.07cqw .12cqw .065cqw #20140fbc);transition:opacity .9s,filter .9s}
+.camera-prop .camera-night{z-index:1;opacity:0;filter:drop-shadow(.08cqw .12cqw .085cqw #0a111ab5);transition:opacity .9s}
+.camera-prop .prop-label{z-index:3}
+html[data-mood="night"] .camera-prop:before{background:radial-gradient(ellipse,#0c111baf 0%,#0d131b55 44%,transparent 74%);transform:translate(.24cqw,.24cqw);filter:blur(.14cqw)}
+html[data-mood="night"] .camera-prop .camera-cast-shadow{filter:brightness(0) blur(.28cqw);opacity:.32;transform:translate(.30cqw,.46cqw) scale(1.02,.95) skew(-3deg)}
+html[data-mood="night"] .camera-prop .camera-day{filter:brightness(.78) saturate(.68) sepia(.23) hue-rotate(155deg) drop-shadow(.08cqw .11cqw .07cqw #0a101aa5)}
+html[data-mood="night"] .camera-prop[data-night-ready="true"] .camera-day{opacity:0}
+html[data-mood="night"] .camera-prop[data-night-ready="true"] .camera-night{opacity:1}
+html[data-mood="dusk"] .camera-prop .camera-day{filter:brightness(.85) saturate(.88) sepia(.12) drop-shadow(.08cqw .12cqw .08cqw #24150b95)}
+html[data-mood="dusk"] .camera-prop[data-night-ready="true"] .camera-night{opacity:.35}
+
+/* Portrait phones get a full-width, three-position studio panorama.  The photo
+   itself never stretches, and the fixed controls live outside its tappable area. */
+.mobile-dock,.mobile-music{display:none}
+@media(max-width:820px) and (orientation:portrait){
+ :root{--mobile-top:calc(73px + env(safe-area-inset-top));--mobile-bottom:calc(164px + env(safe-area-inset-bottom))}
+ html,body,.frame{height:100dvh;min-height:0}
+ .scene-viewport{inset:var(--mobile-top) 0 var(--mobile-bottom);overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;display:flex;align-items:center}
+ .stage{width:max(100vw,calc((100dvh - var(--mobile-top) - var(--mobile-bottom))*var(--scene-ratio)));flex:none;margin:0;max-width:none}
+ .scene-viewport[data-fit="true"]{overflow:hidden;justify-content:center}
+ .scene-viewport[data-fit="true"] .stage{width:min(100vw,calc((100dvh - var(--mobile-top) - var(--mobile-bottom))*var(--scene-ratio)))}
+ .scene-chrome:before{height:var(--mobile-top);background:linear-gradient(125deg,#292018,#18140f 92%);border-bottom:1px solid #b39b6355}
+ .scene-chrome:after{height:55px;bottom:var(--mobile-bottom);background:linear-gradient(0deg,#100d098c,transparent)}
+ .scene-identity{top:calc(11px + env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));max-width:calc(100vw - 143px);gap:4px}
+ .scene-identity strong{font-size:clamp(19px,5.5vw,24px);white-space:nowrap;line-height:1.15}
+ .scene-identity span{font:11px/1.25 Arial,sans-serif;letter-spacing:0;white-space:normal;max-width:100%;color:#decdb1}
+ .scene-identity .signature{display:none}
+ .index-toggle{top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:10px 12px;font-size:13px;gap:7px}
+ .quick-view{display:none}
+ .desk-index{top:calc(var(--mobile-top) + 5px);left:12px;right:12px;width:auto;max-height:calc(100dvh - var(--mobile-top) - 28px - env(safe-area-inset-bottom));padding:13px;z-index:20;overscroll-behavior:contain;touch-action:pan-y}
+ .desk-index button{min-height:44px;font-size:15px;padding:10px 12px}
+ .scene-hint{bottom:calc(var(--mobile-bottom) + 10px);left:0;right:0;max-width:none;transform:none;text-align:center;font:12px/1.3 Arial,sans-serif;white-space:normal;text-shadow:0 1px 6px #000;color:#fff1d9}
+ .touch-hint{display:inline}.desktop-hint{display:none}
+ .mobile-dock{position:absolute;display:flex;flex-direction:column;gap:6px;left:0;right:0;bottom:0;height:var(--mobile-bottom);padding:8px max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right));background:linear-gradient(160deg,#282118,#19160f);border-top:1px solid #b49c6f77;box-shadow:0 -8px 22px #120d09a6;color:#eee0c4;pointer-events:auto;z-index:0}
+ html[data-mood="night"] .scene-chrome:before,html[data-mood="night"] .mobile-dock{background:linear-gradient(145deg,#222926,#121813);border-color:#b1bb9c42}
+ .mobile-zones,.mobile-shortcuts{display:grid;gap:5px}
+ .mobile-zones{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mobile-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .mobile-dock button{min-width:0;min-height:44px;color:#e7d8bb;border:1px solid #b19a6c55;border-radius:3px;background:#15130f80;padding:4px 3px;font:600 clamp(10px,2.85vw,13px)/1.1 Arial,sans-serif;letter-spacing:0;white-space:normal;cursor:pointer}
+ .mobile-zones button[aria-pressed="true"]{background:#d9bc86;color:#2b2114;border-color:#e9d1a2;box-shadow:inset 0 1px 1px #fff5}
+ .mobile-shortcuts button{font-weight:500;border-color:#b19a6c45;background:linear-gradient(180deg,#4a3d2a,#2c2419);color:#f4e2bd}
+ html[data-mood="night"] .mobile-shortcuts button{background:linear-gradient(180deg,#394337,#252d24);border-color:#b1bb9c45}
+ .mobile-shortcuts button:hover,.mobile-shortcuts button:focus-visible{background:#8b704d;color:#fff7e8}
+ .atmosphere-button{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));min-height:44px;max-width:calc(50% - 42px);padding:6px 9px;font-size:11px;line-height:1.2;white-space:normal;text-align:left}
+ .mobile-music{position:absolute;display:block;pointer-events:auto;z-index:2;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 8px;min-height:44px;min-width:58px;border:1px solid #b19a6c65;background:#1e1912;color:#e5d1a8;border-radius:3px;font:600 11px/1.2 Arial,sans-serif}
+ .mobile-music[data-playing="true"]{color:#ffdc99;border-color:#dcbd7f;background:#4b3b1f}
+ .lighting-control{z-index:2;bottom:calc(3px + env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));width:100px;gap:0}
+ .lighting-switch{width:100px;padding:0 2px;min-height:37px}
+ .switch-icons{font-size:13px;padding:0 14px 0;line-height:1.1}
+ .switch-track{width:96px;height:26px}
+ .switch-knob{width:44px;height:20px}
+ .switch-knob i{height:10px;top:4px}
+ .lighting-switch[data-mood="night"] .switch-knob{transform:translateX(45px)}
+ .lighting-switch[data-mood="dusk"] .switch-knob{transform:translateX(22px)}
+ .lighting-auto{font-size:9px;padding:2px 5px;min-height:17px}
+ .scene-viewport .object-label{font-size:max(9px,1.2cqw);padding:6px 8px;gap:5px}
+ .scene-viewport[data-fit="true"] .object-label{font-size:10px}
+ .studio-prop .prop-label{font-size:max(10px,1.1cqw)}
+ .day-shadow{animation-duration:40s}
+}
+/* Phone-sized dialogs need persistent close controls, readable content, and
+   enough space for the browser chrome and device safe-area insets. */
+@media(max-width:820px){
+ dialog#drawer{width:100%;height:100dvh;max-height:100dvh;max-width:100%;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+ #drawer .drawer-inner{padding:0 19px max(24px,calc(18px + env(safe-area-inset-bottom)));min-height:100%;gap:17px}
+ #drawer .drawer-head{position:sticky;top:0;z-index:5;margin:0 -19px;background:var(--panel);padding:calc(10px + env(safe-area-inset-top)) 19px 10px;border-bottom:1px solid var(--edge)}
+ #drawer .drawer-head .close,.editorial-bar .close{width:44px;height:44px;flex:none}
+ #drawer .drawer-inner h2{font-size:36px}
+ #drawer .drawer-profile img{width:91px;margin-right:13px}
+ #drawer .drawer-profile p{font-size:14px;line-height:1.64}
+ #drawer .drawer-links a,#drawer .gallery-controls button,#drawer .player-controls button,#drawer .return,#drawer .music-transport button,#drawer .music-otherplayer-list button{min-height:44px}
+ #drawer .music-volume-row{gap:8px}
+ #drawer .music-seek,#drawer .music-volume{min-height:28px;touch-action:pan-y}
+ #drawer .resume-position summary{min-height:76px}
+ #drawer .resume-role-description{padding-bottom:17px}
+ dialog#studio-editorial{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;overscroll-behavior:contain}
+ .editorial-bar{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+ .editorial-body{padding:23px 17px max(30px,calc(20px + env(safe-area-inset-bottom)))}
+ .editorial-actions .editorial-btn,.lightbox-tools button{min-height:44px}
+ .editorial-intro{grid-template-columns:minmax(0,1fr) 90px;gap:13px}
+ .editorial-intro h1{font-size:clamp(29px,8vw,38px);overflow-wrap:anywhere}
+ .editorial-intro p{font-size:14px}
+ .editorial-intro .editorial-btn{width:100%;font-size:13px}
+ .lightbox-dialog{width:100vw!important;height:100dvh!important;border-radius:0!important}
+ .lightbox-shell{padding:calc(10px + env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:9px;min-width:0}
+ .lightbox-tools{min-width:0;font-size:12px}
+ .lightbox-tools span{min-width:0;overflow-wrap:anywhere}
+ .lightbox-tools button{flex:none;font-size:13px;padding:10px}
+ .photo-grid{gap:11px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .mobile-dock{padding-left:8px;padding-right:8px;gap:5px}
+ .mobile-zones,.mobile-shortcuts{gap:4px}
+ .mobile-dock button{font-size:10px}
+ .atmosphere-button{left:8px;max-width:105px}
+ .mobile-music{min-width:54px;font-size:10px;padding:6px}
+ .lighting-control{right:7px}
+ .editorial-intro{grid-template-columns:minmax(0,1fr) 74px;gap:10px}
+ #drawer .drawer-inner{padding-left:15px;padding-right:15px}
+ #drawer .drawer-head{margin-left:-15px;margin-right:-15px;padding-left:15px;padding-right:15px}
+ .music-now{grid-template-columns:75px minmax(0,1fr);gap:10px}
+ .music-transport{gap:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .scene-identity{top:max(9px,env(safe-area-inset-top));left:max(11px,env(safe-area-inset-left));gap:3px}
+ .scene-identity strong{font-size:21px}
+ .scene-identity .signature{display:none}
+ .index-toggle{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:44px}
+ .quick-view{top:max(8px,env(safe-area-inset-top));right:140px;min-height:44px}
+ .desk-index{top:58px;max-height:calc(100dvh - 68px);right:10px;overscroll-behavior:contain}
+ .scene-hint{bottom:10px;font-size:11px}
+ .atmosphere-button{bottom:8px;left:10px}
+ .lighting-control{bottom:5px;right:10px}
+ #drawer .drawer-head{position:sticky;top:0;background:var(--panel);z-index:4}
+}
+
+</style>
+<style>
+/* Immersive hand-illustrated loft. All artwork coordinates share a fixed aspect ratio. */
+html,body{height:auto;min-height:100%;overflow:auto;background:#211d18;color:#f4ead7;font-family:Arial,Helvetica,sans-serif}
+.frame{height:auto;min-height:100dvh;max-width:none;padding:0}
+#scene-viewport,.scene-chrome,#mobile{display:none!important}
+#loft-experience{position:relative;display:flex;flex-direction:column;min-height:100dvh;background:#201c18;isolation:isolate;max-width:100%;overflow:hidden}
+.loft-header{height:62px;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#24201c;flex:none;border:0;border-bottom:1px solid #b8a38433;padding:10px 24px;z-index:20}
+.loft-header nav{display:flex;align-items:center;gap:5px}
+.loft-header button,.loft-controls button,.loft-menu button{background:rgba(234,216,182,.07);border:1px solid #b6a38650;border-radius:5px;color:#f8ebd5;font-size:13px;font-weight:600;padding:9px 12px;min-height:39px}
+.loft-header button:hover,.loft-controls button:hover,.loft-menu button:hover{background:#e7c58d30;border-color:#dbbd8b}
+.loft-menu-toggle{display:flex;align-items:center;gap:8px}
+.loft-identity{display:flex;align-items:baseline;gap:12px;margin-right:auto;white-space:nowrap}
+.loft-identity strong{font:500 20px/1 Georgia,serif;letter-spacing:-.025em}
+.loft-identity span{font:12px/1.4 "Courier New",monospace;color:#c7b79e}
+.loft-header .loft-quick{background:#e8d7b5;color:#2b251d;border-color:#e8d7b5}
+.loft-header .loft-quick:hover{background:#fff0ce}
+.loft-viewport{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain;background:#211d19;outline:none;scrollbar-color:#826f54 #27221c}
+.loft-stage{width:min(100%,calc((100dvh - 116px) * 16/9));aspect-ratio:16/9;flex:none;position:relative;overflow:hidden;isolation:isolate;background:#8d6e52;touch-action:manipulation}
+.loft-painted,#loft-background,#loft-highlight-layers,#loft-hotspots,#loft-labels,.loft-night-wash,.loft-light-pools,#loft-window-effects,.loft-path{position:absolute;inset:0;width:100%;height:100%}
+#loft-background{display:block;object-fit:fill;pointer-events:none;user-select:none;transition:filter .85s}
+.loft-highlight{position:absolute;inset:0;background-image:var(--loft-image);background-size:100% 100%;background-repeat:no-repeat;opacity:0;pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.25,.8,.3,1),filter .18s;filter:brightness(1.17) saturate(1.13)}
+.loft-highlight.active{opacity:1;transform:scale(1.033)}
+.loft-night-wash{z-index:2;pointer-events:none;opacity:0;background:#14263e;mix-blend-mode:multiply;transition:opacity .8s}
+.loft-glass{position:absolute;inset:0;opacity:0;transition:opacity .85s;pointer-events:none;background:linear-gradient(150deg,#7d969d95,#60747f70)}
+#loft-window-effects{pointer-events:none;z-index:3}
+.loft-light-pools{pointer-events:none;z-index:4;opacity:0;mix-blend-mode:screen;transition:opacity .8s}
+.loft-light-pools span{position:absolute;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffbb6e45 0%,#ffbb7032 30%,transparent 72%);pointer-events:none}
+html[data-mood=dusk] #loft-background,html[data-mood=dusk] .loft-highlight{filter:brightness(.80) saturate(.93) sepia(.10)}
+html[data-mood=dusk] .loft-night-wash{opacity:.20}html[data-mood=dusk] .loft-light-pools{opacity:.50}
+html[data-mood=night] #loft-background,html[data-mood=night] .loft-highlight{filter:brightness(.54) saturate(.70)}
+html[data-mood=night] .loft-night-wash{opacity:.36}
+html[data-mood=night] .loft-glass{opacity:.86;background:linear-gradient(155deg,#1d2b48c9,#163249c7)}
+html[data-mood=night] .loft-light-pools{opacity:1}
+html[data-weather=cloudy] #loft-background,html[data-weather=fog] #loft-background,html[data-weather=rain] #loft-background,html[data-weather=storm] #loft-background,html[data-weather=snow] #loft-background{filter:brightness(.83) saturate(.76)}
+html[data-weather=cloudy] .loft-glass,html[data-weather=fog] .loft-glass{opacity:.66}
+html[data-weather=rain] .loft-glass,html[data-weather=storm] .loft-glass{opacity:.72;background:repeating-linear-gradient(102deg,#c3e1e800 0px,#c3e1e800 7px,#c3e1e838 8px,#c3e1e800 9px,#c3e1e800 23px),linear-gradient(150deg,#687b83b0,#7e959b70);animation:loft-rain .8s linear infinite}
+html[data-weather=snow] .loft-glass{opacity:.72;background:radial-gradient(circle,#eff6f3ad 0 1px,transparent 2px) 0 0/16px 21px,linear-gradient(140deg,#d0d8d573,#aec0c070)}
+html[data-mood=night][data-weather] #loft-background{filter:brightness(.49) saturate(.65)}
+@keyframes loft-rain{to{background-position:-21px 28px,0 0}}
+.loft-avatar{--avatar-height:30%;--face:1;width:auto;height:var(--avatar-height);position:absolute;transform:translate(-50%,-98%);z-index:7;pointer-events:none;transition:height .08s linear;user-select:none}
+.loft-avatar img{height:100%;width:auto;display:block;filter:drop-shadow(2px 2px 1px #211b164a);transform:scaleX(var(--face));transform-origin:50% 95%;transition:filter .8s}
+.loft-avatar-shadow{position:absolute;width:45%;height:8%;background:#25180b45;filter:blur(4px);border-radius:50%;left:37%;bottom:0;transform:translate(-6%,65%) skewX(20deg);z-index:-1}
+.loft-avatar.walking img{animation:loft-walk .40s ease-in-out infinite alternate}
+.loft-avatar.interacting img{animation:loft-work 1.4s ease-in-out infinite}
+@keyframes loft-walk{from{transform:scaleX(var(--face)) translateY(0) rotate(-2deg)}to{transform:scaleX(var(--face)) translateY(-2%) rotate(2deg)}}
+@keyframes loft-work{0%,100%{transform:scaleX(var(--face)) rotate(0deg)}50%{transform:scaleX(var(--face)) rotate(-3deg)}}
+html[data-mood=night] .loft-avatar img{filter:brightness(.76) saturate(.79) drop-shadow(2px 4px 3px #15110da6)}
+html[data-mood=dusk] .loft-avatar img{filter:brightness(.87) sepia(.1)}
+.loft-path{pointer-events:none;z-index:6;opacity:0;transition:opacity .18s}
+.loft-path.active{opacity:1}
+.loft-path svg{width:100%;height:100%;position:absolute}#loft-route{stroke:#fff1bc;stroke-width:1.7;stroke-dasharray:5 4;opacity:.8}
+#loft-destination{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);background:#fff4c3;border-radius:50%;box-shadow:0 0 12px 5px #ffddb57a}
+#loft-hotspots{pointer-events:none;z-index:8}
+.loft-hotspot{position:absolute;inset:0;border:0;background:transparent;padding:0;pointer-events:auto;outline:none}
+.loft-hotspot:focus-visible{background:#fff3dc22}
+#loft-labels{pointer-events:none;z-index:10}
+.loft-tag{position:absolute;padding:9px 13px;background:#fff1d5;color:#3b2b1d;box-shadow:0 3px 24px #ffca8355;border:1px solid #ffe3b4;border-radius:8px;font-size:clamp(12px,1.1vw,16px);font-weight:700;text-align:center;white-space:nowrap;text-transform:uppercase;letter-spacing:.015em;transform:translate(-50%,7px);opacity:0;transition:opacity .18s,transform .18s}
+.loft-tag.active{opacity:1;transform:translate(-50%,0)}
+.loft-tag:after{content:'';position:absolute;width:6px;height:6px;border-radius:50%;background:#fff4d8;box-shadow:0 0 8px 4px #ffda8166;left:calc(50% - 3px);top:calc(100% + 8px)}
+.loft-menu{position:absolute;z-index:30;top:67px;left:22px;width:min(310px,calc(100vw - 44px));background:#302923f2;border:1px solid #b6a38660;border-radius:8px;box-shadow:0 18px 60px #0008;padding:12px;color:#f4ead7;backdrop-filter:blur(12px)}
+.loft-menu[hidden]{display:none!important}
+.loft-menu-header{display:flex;justify-content:space-between;align-items:center;font:500 16px Georgia,serif;margin:0 0 10px}
+.loft-menu-header button{font-size:21px;line-height:1;padding:3px 10px;min-height:32px}
+.loft-list{display:grid;grid-template-columns:1fr;gap:7px}
+.loft-list button{background:#d4bb8d10;color:#f4ead7;border:1px solid #d7bc9170;border-radius:4px;min-height:41px;text-align:left;padding:8px 11px;font-size:13px;font-weight:600}
+.loft-list button:hover{background:#e5cda02c}
+.loft-footer{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 24px;background:#24201b;border-top:1px solid #b8a38433;font-size:12px;color:#d3c1a3}
+.loft-now{display:flex;align-items:center;gap:8px;min-width:0}
+.loft-dot{width:7px;height:7px;background:#c9b07c;border-radius:50%;box-shadow:0 0 7px #edbd75;flex:none}
+#loft-status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loft-instructions{font:12px/1.2 "Courier New",monospace;color:#bca88a;text-align:center}
+.loft-controls{display:flex;align-items:center;gap:8px;flex:none}
+#loft-time{font:12px/1.2 "Courier New",monospace;white-space:nowrap}
+.loft-controls button{min-height:34px;font-size:12px;padding:5px 9px}
+#loft-zoom{display:none}
+.loft-mobile-list{display:none}
+dialog#drawer[open]{animation:drawer .32s ease-out}
+dialog#portfolio-book,dialog#studio-editorial{margin:0 0 0 auto;inset:0 0 0 auto;width:min(76vw,1120px);height:100dvh;border-radius:0;border:0;max-width:100%;max-height:100%}
+dialog#portfolio-book[open],dialog#studio-editorial[open]{animation:drawer .32s ease-out}
+dialog#portfolio-book::backdrop,dialog#studio-editorial::backdrop,dialog#drawer::backdrop{background:#100c08a0;backdrop-filter:none}
+@media(min-width:1000px) and (min-aspect-ratio:17/10){.loft-stage{width:100%;max-height:calc(100dvh - 116px);max-width:calc((100dvh - 116px) * 16/9)}}
+@media(max-width:850px){.loft-header{height:auto;min-height:62px;flex-wrap:wrap;padding:10px 13px;gap:10px}.loft-identity span{display:none}.loft-header nav{justify-content:space-between;flex:1 0 100%}.loft-header nav button{flex:1;padding:8px 6px}.loft-menu{top:60px;left:12px}.loft-viewport{flex:none;display:block;overflow:auto;touch-action:pan-x}.loft-stage{width:100%;max-width:none;max-height:none}.loft-viewport[data-zoom=true] .loft-stage{width:max(100%,760px);max-height:none}.loft-footer{height:auto;min-height:52px;padding:8px 12px;flex-wrap:wrap;gap:8px}.loft-now{flex:1 1 100%;font-size:12px}.loft-controls{width:100%;justify-content:space-between;gap:5px}.loft-instructions{display:none}.loft-controls button{min-height:44px;font-size:12px;padding:8px}.loft-mobile-list{display:block;padding:16px 12px 20px;color:#ddcaae}.loft-mobile-list>span{font:500 16px/1.3 Georgia,serif;display:block;margin:0 0 10px}.loft-mobile-list .loft-list{grid-template-columns:1fr 1fr;gap:7px}.loft-list button{min-height:44px}.loft-tag{font-size:10px;padding:4px 5px;border-radius:4px}#loft-zoom{display:block}.loft-avatar-shadow{filter:blur(2px)}dialog#portfolio-book,dialog#studio-editorial{width:100%;height:100dvh;margin:0}}
+@media(prefers-reduced-motion:reduce){.loft-highlight,.loft-tag,#loft-background,.loft-glass,.loft-light-pools{transition:none!important}.loft-avatar img,.loft-glass{animation:none!important}}
+
+/* Aligned day and night paintings: light changes without relocating any hotspot. */
+#loft-night-background{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;opacity:0;transition:opacity .95s;pointer-events:none;user-select:none}
+html[data-mood=dusk] #loft-night-background{opacity:.46}
+html[data-mood=night] #loft-night-background{opacity:1}
+html[data-mood=dusk] #loft-background,html[data-mood=night] #loft-background{filter:none}
+html[data-mood=dusk] .loft-night-wash,html[data-mood=night] .loft-night-wash,html[data-mood=dusk] .loft-light-pools,html[data-mood=night] .loft-light-pools{opacity:0}
+.loft-highlight::after{content:'';position:absolute;inset:0;background-image:var(--loft-night-image);background-size:100% 100%;background-repeat:no-repeat;opacity:0;transition:opacity .85s}
+html[data-mood=dusk] .loft-highlight::after{opacity:.46}html[data-mood=night] .loft-highlight::after{opacity:1}
+html[data-mood=dusk] .loft-highlight,html[data-mood=night] .loft-highlight{filter:brightness(1.18) saturate(1.1)}
+html[data-mood=night] .loft-glass{opacity:0}
+html[data-mood=night][data-weather=rain] .loft-glass,html[data-mood=night][data-weather=storm] .loft-glass,html[data-mood=night][data-weather=snow] .loft-glass{opacity:.27}
+html[data-weather=cloudy] #loft-background,html[data-weather=fog] #loft-background,html[data-weather=rain] #loft-background,html[data-weather=storm] #loft-background,html[data-weather=snow] #loft-background{filter:brightness(.84) saturate(.78)}
+@media(prefers-reduced-motion:reduce){#loft-night-background,.loft-highlight::after{transition:none!important}}
+
+/* Tapestry, real sprite-atlas animation and perspective screen overlays. */
+.loft-rug{position:absolute;left:0;top:0;transform-origin:0 0;z-index:2;pointer-events:none;isolation:isolate;filter:drop-shadow(0 2px 1px #24190b5a);transition:filter .7s}
+.loft-rug img{width:100%;height:100%;display:block;object-fit:fill}
+.rug-light{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 0%,#ffe7b436 17%,#ffd79d44 30%,#664a2d1e 31%,#664a2d26 33%,#ffe1a53d 34%,#ffe1a53d 45%,#755a4033 46%,#755a4033 48%,#ffe0a221 49%,transparent 80%);mix-blend-mode:soft-light;opacity:.9;border-radius:.5%}
+#loft-stage[data-ambient=night] .loft-rug{filter:brightness(.58) saturate(.75) drop-shadow(0 2px 1px #100e0b88)}
+#loft-stage[data-ambient=twilight] .loft-rug{filter:brightness(.82) saturate(.88) drop-shadow(0 2px 1px #24190b5a)}
+html[data-weather=rain] .loft-rug,html[data-weather=cloudy] .loft-rug{filter:brightness(.84) saturate(.84)}
+#loft-live-screens{position:absolute;inset:0;pointer-events:none;z-index:5}
+.loft-live-plane{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;opacity:0;transition:opacity .22s ease;box-shadow:inset 0 0 1px #d1f3e7;pointer-events:none}
+.loft-live-plane.arch-render{background:#263738}
+.loft-live-plane.arch-render img{width:100%;height:100%;object-fit:cover;display:block;animation:screenPan 4s ease-in-out infinite alternate}
+.loft-live-plane.arch-plan svg{width:100%;height:100%;display:block}
+.plan-scan{animation:planScan 3s ease-in-out infinite alternate}
+@keyframes screenPan{0%{transform:scale(1.01)}100%{transform:scale(1.12) translateX(-3%)}}
+@keyframes planScan{to{transform:translateX(240px)}}
+.loft-live-plane.code-plane,.loft-live-plane.visual-plane{background:#162b36;color:#95d8b8;font:600 9px/1.2 "Courier New",monospace;padding:9px;box-shadow:inset 0 0 8px #9be7ff6e}
+.screen-code-title{font-size:9px;color:#b9dbd9;padding:4px 0 8px;border-bottom:1px solid #759d9a55}
+.screen-code-scroll{padding-top:8px;animation:codeScroll 5s linear infinite;display:flex;flex-direction:column;gap:6px}
+.screen-code-scroll i{font-style:normal;white-space:nowrap;color:#99cfeb}.screen-code-scroll i:nth-child(3n){color:#e9ca80}.screen-code-scroll i:nth-child(3n+1){color:#9be4a9}
+.screen-caret{display:block;position:absolute;background:#a8efbc;width:4px;height:9px;bottom:10%;left:12%;animation:caretFlash .8s steps(1) infinite}
+@keyframes caretFlash{50%{opacity:0}}@keyframes codeScroll{0%{transform:translateY(0)}100%{transform:translateY(-80px)}}
+.visual-plane .screen-orbit{position:absolute;width:95px;height:95px;top:12%;left:28%;border:1px solid #659bb4;border-radius:50%;animation:screenOrbit 5s linear infinite}
+.screen-orbit span{position:absolute;inset:8px;border:4px solid #956ecc99;border-radius:50%;transform:rotate(35deg) scaleY(.55);box-shadow:0 0 8px #a579da99}
+.screen-orbit span:nth-child(2){transform:rotate(90deg) scaleY(.55);border-color:#82bde7}
+.screen-orbit span:nth-child(3){transform:rotate(145deg) scaleY(.55);border-color:#cf86e5}
+.screen-orbit i{position:absolute;inset:36px;background:#c5c6ff;border-radius:50%;box-shadow:0 0 14px #a18ff9}
+@keyframes screenOrbit{to{transform:rotate(360deg)}}
+.screen-wave{position:absolute;bottom:12%;left:9%;right:9%;height:23%;display:flex;align-items:end;gap:5px;justify-content:center}
+.screen-wave span{width:6px;height:38%;background:#79cdd0;animation:screenWave .7s ease-in-out infinite alternate}
+.screen-wave span:nth-child(2n){animation-delay:-.3s}.screen-wave span:nth-child(3n){animation-delay:-.5s}.screen-wave span:nth-child(4n){animation-delay:-.15s}
+@keyframes screenWave{to{height:90%;background:#a98ce0}}
+#loft-stage[data-arch-screen=true] .arch-render,#loft-stage[data-arch-screen=true] .arch-plan,#loft-stage[data-code-screen=true] .code-plane,#loft-stage[data-code-screen=true] .visual-plane{opacity:1}
+.loft-highlight[data-station=render].active,.loft-highlight[data-station=code].active{transform:scale(1.006)}
+/* One fixed-size canvas with independent leg/arm frames and working stances. */
+#loft-character{display:none;height:100%;width:auto;aspect-ratio:2/3;image-rendering:auto;filter:drop-shadow(2px 2px 1px #211b164a);transform-origin:50% 95%;transform:scaleX(var(--face));}
+.loft-avatar.atlas-ready{aspect-ratio:2/3}
+.loft-avatar.atlas-ready #loft-person{display:none}
+.loft-avatar.atlas-ready #loft-character{display:block}
+.loft-avatar.atlas-ready.walking #loft-character{animation:walkBody .21s ease-in-out infinite alternate}
+.loft-avatar.atlas-ready.interacting #loft-character{animation:workBody 2.1s ease-in-out infinite}
+@keyframes walkBody{from{transform:scaleX(var(--face)) translateY(0)}to{transform:scaleX(var(--face)) translateY(-1.3%)}}
+@keyframes workBody{0%,100%{transform:scaleX(var(--face)) rotate(0deg)}50%{transform:scaleX(var(--face)) rotate(-.9deg) translateY(-.4%)}}
+#loft-stage[data-ambient=night] #loft-character{filter:brightness(.77) saturate(.78) drop-shadow(2px 4px 3px #15110da6)}
+#loft-stage[data-ambient=twilight] #loft-character{filter:brightness(.91) sepia(.08)}
+/* Continuous time-dependent blend and outdoor activity. */
+#loft-stage #loft-night-background,#loft-stage .loft-highlight::after{opacity:var(--night-continuous,0)}
+#loft-stage[data-ambient=day] #loft-background{filter:brightness(calc(1 + var(--golden-light,0)*.035)) saturate(calc(1 + var(--golden-light,0)*.07))}
+#loft-stage[data-ambient=day] .loft-night-wash,#loft-stage[data-ambient=twilight] .loft-night-wash{opacity:calc(var(--golden-light,0)*.12);mix-blend-mode:screen;background:#c27121}
+.loft-bird-window{position:absolute;inset:0;pointer-events:none;opacity:.75}
+.loft-bird{position:absolute;display:block;left:-3%;top:calc(10% + var(--offset));width:var(--size);height:auto;animation:birdTravel 21s linear infinite;animation-delay:var(--delay);filter:blur(.15px)}
+.loft-bird svg{width:100%;height:auto;fill:#4e4f42;overflow:visible}
+.bird-wing-a,.bird-wing-b{transform-origin:50% 60%;transform-box:fill-box;animation:wingFlap .34s ease-in-out infinite alternate}
+.bird-wing-b{animation-delay:-.08s}
+@keyframes birdTravel{0%{left:-5%;transform:translateY(0) scale(.7)}45%{transform:translateY(-12%) scale(.92)}100%{left:105%;transform:translateY(-4%) scale(.65)}}
+@keyframes wingFlap{from{transform:scaleY(.50)}to{transform:scaleY(1.18)}}
+#loft-stage[data-ambient=night] .loft-bird-window,html[data-weather=storm] .loft-bird-window,html[data-weather=rain] .loft-bird-window{opacity:0}
+@media(prefers-reduced-motion:reduce){.loft-bird,.bird-wing-a,.bird-wing-b,.loft-avatar.atlas-ready #loft-character,.loft-live-plane *, .plan-scan{animation:none!important}.loft-bird-window{display:none}}
+
+#loft-stage[data-arch-screen=true] .arch-render:not(.has-frame){opacity:0}
+
+/* Photo environment and avatar. Warm photographic lighting and a real cast shadow. */
+.loft-avatar #loft-person[hidden]{display:none!important}
+.loft-avatar{aspect-ratio:2/3}
+.loft-avatar-shadow{width:47%;height:7%;background:#2f1b0b50;filter:blur(3px);left:35%;bottom:0;transform:translate(-4%,55%) skewX(25deg)}
+#loft-character{filter:drop-shadow(2px 3px 1.5px #241b164f)}
+.loft-avatar.atlas-ready.walking #loft-character{animation:walkBody .21s ease-in-out infinite alternate}
+.loft-tag{background:#6e5c47de;color:#fff5e5;border:1px solid #fff0d9c9;box-shadow:0 2px 14px #25180b55;backdrop-filter:blur(6px);font-weight:600}
+#loft-stage[data-ambient=night] #loft-character{filter:brightness(.73) saturate(.79) drop-shadow(2px 4px 3px #15110d95)}
+
+/* Pixel-independent smooth gait: a wider sprite canvas keeps head and feet aligned
+   through each stride, and avoids scale changes caused by different leg widths. */
+.loft-avatar,.loft-avatar.atlas-ready{aspect-ratio:380/450}
+#loft-character{aspect-ratio:380/450;transform:scaleX(var(--face));transition:transform .14s ease,filter .7s}
+.loft-avatar.atlas-ready.walking #loft-character{animation:none;transform:scaleX(var(--face))}
+.loft-avatar-shadow{width:35%;height:7%;left:39%;bottom:0}
+.loft-avatar.atlas-ready.interacting #loft-character{animation:workBody 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#loft-character{transition:none!important}}
+
+/* More expressive but restrained object discovery: crop-aligned spotlight, warm outline,
+   visible affordances, observable click feedback, and accessible selectable controls. */
+
+.loft-highlight.active{transform:scale(1.058);transition:opacity .16s,transform .25s cubic-bezier(.2,.85,.25,1),filter .18s}
+.loft-highlight[data-station=render].active,.loft-highlight[data-station=code].active,.loft-highlight[data-station=music].active{transform:scale(1.010)}
+#loft-focus-outline{position:absolute;inset:0;pointer-events:none;z-index:7}
+#loft-focus-outline svg{display:block;width:100%;height:100%;overflow:visible}
+.loft-object-outline{stroke:#ffe7ad;stroke-width:2.2;fill:#fff1c410;opacity:0;transition:opacity .14s;filter:drop-shadow(0 0 5px #fff2ab) drop-shadow(0 0 13px #f8c865);stroke-linejoin:round}
+.loft-object-outline.active{opacity:1;animation:focusBloom .5s cubic-bezier(.18,.72,.25,1) 1}
+@keyframes focusBloom{0%{stroke-width:5;opacity:.5}100%{stroke-width:2.2;opacity:1}}
+#loft-pins{position:absolute;inset:0;pointer-events:none;z-index:8}
+.loft-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;border-radius:999px;min-width:32px;min-height:32px;background:transparent;color:#fff3d9;padding:0;display:grid;place-items:center;box-shadow:none}
+.loft-pin i{display:block;position:absolute;width:8px;height:8px;border-radius:50%;background:#fff0cb;border:1px solid #ffe6b7;box-shadow:0 0 0 3px #ebc88a31,0 0 12px 4px #ffddb75a;opacity:.78;transition:opacity .2s,transform .2s}
+.loft-pin span{display:none}
+.loft-pin:hover i,.loft-pin.active i,.loft-pin:focus-visible i{opacity:1;transform:scale(1.35);box-shadow:0 0 0 7px #ebc88a45,0 0 18px 6px #ffddb780}
+.loft-pin:focus-visible{outline:2px solid #ffe6b7;outline-offset:1px}
+
+.loft-tag{pointer-events:none;z-index:10;padding:9px 13px;text-align:left;box-shadow:0 4px 24px #21180f7e,0 0 16px #ffda9a47;border-color:#ffecba;background:#44372bf3;text-shadow:0 1px 2px #241a11;text-transform:none;font-size:clamp(13px,1.1vw,17px);transform:translate(-50%,7px) scale(.96)}
+.loft-tag.active{pointer-events:auto;cursor:pointer;transform:translate(-50%,0) scale(1)}
+.loft-tag small{display:inline-flex;align-items:center;gap:3px;margin-left:7px;font-size:.70em;letter-spacing:.06em;line-height:1.2;text-transform:uppercase;color:#f2d39c;border-left:1px solid #d8b98175;padding-left:7px}
+.loft-tag:after{background:#ffedb8;box-shadow:0 0 10px 5px #ffe3a56b}
+#loft-stage[data-entering=true] .loft-object-outline.active{stroke:#fff4d3;stroke-width:2.9;opacity:1}
+#loft-stage[data-entering=true] .loft-tag.active{background:#5b4937}
+#loft-skip{color:#fff4d4;background:#5b4935;border-color:#e1c392;white-space:nowrap}
+#loft-skip[hidden]{display:none!important}
+#loft-room-index{display:none}
+.loft-welcome{position:absolute;z-index:12;transform:translate(-50%,-100%);width:min(310px,42%);border:1px solid #e7d1a8;border-radius:13px;padding:15px 17px;background:#fff4df;color:#332b22;box-shadow:0 10px 35px #1a130c85;line-height:1.42;animation:welcomeIn .35s cubic-bezier(.17,.75,.25,1.17);user-select:none}
+.loft-welcome[hidden]{display:none!important}
+.loft-welcome:after{content:'';position:absolute;bottom:-10px;left:36%;height:18px;width:18px;background:#fff4df;border-right:1px solid #e7d1a8;border-bottom:1px solid #e7d1a8;transform:rotate(45deg);border-bottom-right-radius:3px}
+.welcome-name{font:700 11px/1.2 "Courier New",monospace;letter-spacing:.13em;color:#846b4a}
+.welcome-name span{color:#7b8b57;letter-spacing:0;margin-left:3px;font-size:9px}
+.loft-welcome p{font-size:15px;line-height:1.45;margin:7px 0 11px}
+.loft-welcome button{background:#435747;color:#fff9ea;font-weight:700;border:1px solid #435747;min-height:41px;padding:9px 14px;border-radius:6px;font-size:13px;position:relative;z-index:1}
+.loft-welcome button:hover{background:#58745e}
+@keyframes welcomeIn{from{opacity:0;transform:translate(-50%,-98%) scale(.96)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+dialog#drawer[open],dialog#portfolio-book[open],dialog#studio-editorial[open]{animation:loftPanelIn .36s cubic-bezier(.22,.75,.28,1)}
+dialog[open]::backdrop{animation:loftBackdropIn .28s ease-out}
+@keyframes loftPanelIn{from{transform:translateX(100%);opacity:.78}to{transform:translateX(0);opacity:1}}
+@keyframes loftBackdropIn{from{opacity:0}to{opacity:1}}
+/* Dedicated portrait reflow, not a crop of the desktop. */
+#loft-experience[data-layout=portrait]{max-width:min(100vw,440px);height:100svh;min-height:100svh;margin:0 auto;overflow:hidden;background:#211d18;justify-content:center;position:relative}
+#loft-experience[data-layout=portrait] .loft-header{position:absolute;top:0;left:0;right:0;height:auto;min-height:56px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,#1f190fbc,#1f190f44 72%,transparent);border:0;z-index:20}
+#loft-experience[data-layout=portrait] .loft-identity{margin:0 auto;min-width:0}
+#loft-experience[data-layout=portrait] .loft-identity strong{font:500 16px/1.2 Georgia,serif;white-space:nowrap;text-shadow:0 1px 8px #000}
+#loft-experience[data-layout=portrait] .loft-identity span{display:none}
+#loft-experience[data-layout=portrait] .loft-header nav{display:flex;flex:0 0 auto;gap:4px}
+#loft-experience[data-layout=portrait] .loft-header button{min-height:44px;padding:8px 9px;border-color:#f1d7b780;background:#362d24c4;font-size:12px}
+#loft-experience[data-layout=portrait] .loft-header button.loft-quick{background:#f0dfbde8;color:#3b3026}
+#loft-experience[data-layout=portrait] .loft-header .loft-menu-toggle span{display:none}
+#loft-experience[data-layout=portrait] .loft-header .loft-menu-toggle{width:44px;justify-content:center;flex:none}
+#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=resume]{display:none}
+#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=atmosphere]{font-size:0;width:44px;padding:0}
+#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=atmosphere]:before{content:'◐';font-size:22px;line-height:1}
+#loft-experience[data-layout=portrait] .loft-viewport{display:flex;flex:1;justify-content:center;align-items:center;overflow:hidden;width:100%;touch-action:manipulation}
+#loft-experience[data-layout=portrait] .loft-stage{width:100%;max-width:calc(100svh * 9/16);max-height:none;aspect-ratio:9/16;flex:none;touch-action:manipulation}
+#loft-experience[data-layout=portrait] .loft-footer{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;gap:7px;align-items:center;height:auto;padding:12px 12px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#1b1714 10%,#241e18d9 70%,transparent);border:0;z-index:20;font-size:12px}
+#loft-experience[data-layout=portrait] .loft-now{width:100%;flex:0 0 auto;justify-content:center;font-size:11px;text-align:center}
+#loft-experience[data-layout=portrait] #loft-status{max-width:100%;overflow:hidden}
+#loft-experience[data-layout=portrait] .loft-controls{width:100%;display:flex;flex:1;justify-content:space-between;gap:5px}
+#loft-experience[data-layout=portrait] #loft-time{font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#loft-experience[data-layout=portrait] #loft-zoom,#loft-experience[data-layout=portrait] .loft-instructions,#loft-experience[data-layout=portrait] .loft-mobile-list{display:none!important}
+#loft-experience[data-layout=portrait] #loft-room-index{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:1px solid #dec3a082;border-radius:999px;background:#e6cda5e8;color:#3e3025;font-weight:700;white-space:nowrap;padding:8px 10px}
+#loft-experience[data-layout=portrait] #loft-room-index span:last-child{font-size:18px;font-weight:400}
+#loft-experience[data-layout=portrait] #loft-pause,#loft-experience[data-layout=portrait] #loft-skip{min-height:44px;flex:none;padding:7px 8px;font-size:11px;white-space:nowrap}
+#loft-experience[data-layout=portrait] .loft-menu{position:absolute;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-height:66svh;overflow:auto;overscroll-behavior:contain;z-index:30;padding:15px;border-radius:12px;background:#2d261ff6;box-shadow:0 10px 50px #0008}
+#loft-experience[data-layout=portrait] .loft-menu .loft-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#loft-experience[data-layout=portrait] .loft-menu .loft-list button{min-height:44px;font-size:13px}
+#loft-experience[data-layout=portrait] .loft-pin{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #f0e1c4c0;min-height:29px;min-width:44px;background:#5b4b39cc;padding:4px 8px;box-shadow:0 2px 9px #130f0a69;font-size:10.5px;font-weight:650;white-space:nowrap;backdrop-filter:blur(4px)}
+#loft-experience[data-layout=portrait] .loft-pin span{display:block}
+#loft-experience[data-layout=portrait] .loft-pin i{position:relative;width:5px;height:5px;opacity:.85;box-shadow:0 0 7px #ffdc9c}
+#loft-experience[data-layout=portrait] .loft-pin:before{content:'';position:absolute;inset:-7px -2px}
+#loft-experience[data-layout=portrait] .loft-pin.active{background:#ecdfba;color:#392e22;border-color:#fff2d0}
+#loft-experience[data-layout=portrait] .loft-pin.active i{background:#ad7646}
+#loft-experience[data-layout=portrait] .loft-tag{font-size:11px;padding:7px 9px;max-width:48%;white-space:normal;text-align:center}
+#loft-experience[data-layout=portrait] .loft-tag small{font-size:10px;margin-left:4px;padding-left:4px}
+#loft-experience[data-layout=portrait] .loft-welcome{width:min(252px,75%);padding:13px;border-radius:12px}
+#loft-experience[data-layout=portrait] .loft-welcome p{font-size:14px;margin:6px 0 10px}
+#loft-experience[data-layout=portrait] .loft-welcome button{min-height:44px;font-size:13px}
+#loft-experience[data-layout=portrait] .loft-welcome:after{left:calc(50% - 9px)}
+html[data-studio-layout=portrait] dialog#drawer,html[data-studio-layout=portrait] dialog#portfolio-book,html[data-studio-layout=portrait] dialog#studio-editorial{width:100%;max-width:100%;height:100dvh;max-height:100%;margin:0;border-radius:0;inset:0}
+html[data-preview-phone=true] dialog#drawer,html[data-preview-phone=true] dialog#portfolio-book,html[data-preview-phone=true] dialog#studio-editorial{width:min(440px,100vw);margin:auto;inset:0;max-height:100dvh}
+html[data-studio-layout=portrait] dialog#drawer[open],html[data-studio-layout=portrait] dialog#portfolio-book[open],html[data-studio-layout=portrait] dialog#studio-editorial[open]{animation:loftMobilePanel .35s cubic-bezier(.22,.8,.26,1)}
+@keyframes loftMobilePanel{from{transform:translateY(100%);opacity:.8}to{transform:translateY(0);opacity:1}}
+@media(max-width:360px){#loft-experience[data-layout=portrait] .loft-identity strong{font-size:13px}#loft-experience[data-layout=portrait] .loft-header{gap:4px;padding-left:6px;padding-right:6px}#loft-experience[data-layout=portrait] #loft-time{display:none}#loft-experience[data-layout=portrait] .loft-controls{justify-content:center}#loft-experience[data-layout=portrait] .loft-pin{font-size:10px;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){.loft-object-outline,.loft-pin,.loft-welcome,dialog[open],dialog[open]::backdrop{animation:none!important;transition:none!important}.loft-highlight.active{transform:none}.loft-tag.active{transform:translate(-50%,0)}}
+
+#loft-experience[data-layout=portrait] .loft-pin.active{opacity:.15}
+
+/* Room-aware character compositing: local day/night luminance, warmth and physical shadow. */
+#loft-avatar.atlas-ready #loft-character{
+ filter:contrast(var(--avatar-contrast,1.12)) brightness(var(--avatar-brightness,.97)) sepia(var(--avatar-sepia,.24)) saturate(var(--avatar-saturation,1.08)) hue-rotate(-11deg);
+ transition:filter .20s linear,transform .14s ease;
+}
+#loft-stage[data-ambient=night] #loft-avatar.atlas-ready #loft-character,
+#loft-stage[data-ambient=twilight] #loft-avatar.atlas-ready #loft-character{
+ filter:contrast(var(--avatar-contrast,1.20)) brightness(var(--avatar-brightness,.68)) sepia(var(--avatar-sepia,.34)) saturate(var(--avatar-saturation,1.0)) hue-rotate(-12deg);
+}
+#loft-cast-shadow{position:absolute;width:100%;height:100%;inset:0;display:none;pointer-events:none;z-index:-1;transform-origin:50% 98%;transform:translateX(var(--cast-x,0)) skewX(var(--cast-skew,0deg)) scaleY(var(--cast-scale,-.18));filter:brightness(0) blur(2.6px);opacity:var(--cast-opacity,.21);transition:opacity .25s ease,filter .25s ease}
+#loft-avatar.atlas-ready #loft-cast-shadow{display:block}
+.loft-avatar-shadow{width:29%;height:5%;left:39%;bottom:1.2%;z-index:-1;background:rgba(25,16,10,var(--contact-opacity,.34));filter:blur(2.0px);transform:translate(-7%,52%) skewX(18deg);border-radius:50%}
+#loft-stage[data-ambient=night] #loft-cast-shadow{filter:brightness(0) blur(3.8px)}
+/* A recruiter can spot the résumé from every view, independent of room exploration. */
+.loft-header .loft-quick{background:#ffffff0c;color:#f8ebd5;border-color:#b6a38650}
+.loft-header .loft-quick:hover{background:#e7c58d30;border-color:#dbbd8b}
+.loft-header [data-loft-direct=resume]{background:#f0dfbde8;border-color:#e9d3ae;color:#33281d;font-weight:750;box-shadow:0 3px 13px #0003}
+.loft-header [data-loft-direct=resume]:hover{background:#fff0ce;color:#30271c;border-color:#fff0ce}
+.loft-live-plane.resume-plane{opacity:.96;background:#e7dfc9;box-shadow:inset 0 0 5px #8a8375}
+.screen-resume{color:#34342e;width:100%;height:100%;padding:11px 13px;font-family:Arial,sans-serif;background:linear-gradient(115deg,#fcf7e9,#ded5be);box-shadow:inset 0 0 10px #9e927a2f}
+.screen-resume h3{font:750 15px/1 Arial,sans-serif;margin:0 0 3px;letter-spacing:.015em}
+.screen-resume small{display:block;font-size:7px;line-height:1.1;letter-spacing:.025em;color:#575a50}
+.screen-resume-rule{height:2px;background:#787d6b;margin:6px 0}
+.screen-resume strong{display:block;font-size:8px;line-height:1.1;font-weight:700;margin:4px 0 3px}
+.screen-resume i{display:block;height:3px;width:95%;margin:3px 0;background:#abb0a0}
+.screen-resume i:nth-child(2n){width:82%}
+#loft-stage[data-ambient=night] .resume-plane{filter:brightness(.78) saturate(.76);box-shadow:0 0 5px #e7d9a42f}
+#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=resume]{display:inline-flex;align-items:center;justify-content:center;color:#33281d;background:#f0dfbde8;border-color:#e9d3ae}
+#loft-experience[data-layout=portrait] .loft-header .loft-quick{background:#362d24c4;color:#f8ebd5;border-color:#f1d7b780}
+#loft-experience[data-layout=portrait] .loft-identity{flex:1;overflow:hidden}
+#loft-experience[data-layout=portrait] .loft-identity strong{text-overflow:ellipsis;display:block;overflow:hidden;font-size:14px}
+#loft-experience[data-layout=portrait] .loft-header nav{gap:4px}
+@media(max-width:355px){#loft-experience[data-layout=portrait] .loft-identity{display:none}#loft-experience[data-layout=portrait] .loft-header nav{margin-left:auto} }
+
+/* Final visitor pass: subtle résumé glow in matching chrome, no competing CTA. */
+.loft-header [data-loft-direct=resume],#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=resume]{
+ background:#d4bb8d10;color:#f8ebd5;border:1px solid #d8ba7fbd;box-shadow:0 0 13px #deb07842,inset 0 0 9px #e4bd7430;font-weight:600
+}
+.loft-header [data-loft-direct=resume]:hover,#loft-experience[data-layout=portrait] .loft-header [data-loft-direct=resume]:hover{background:#e7c58d30;border-color:#edcf96;box-shadow:0 0 18px #f1bc6870;color:#fff2d9}
+.loft-load-screen{position:absolute;inset:0;z-index:19;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at center,#5c4936,#241d16 80%);color:#f4e7cc;font:500 17px/1.2 Georgia,serif;pointer-events:none;opacity:1;transition:opacity .4s ease}
+#loft-stage[data-ready=true] .loft-load-screen{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+.loft-loader-dot{width:12px;height:12px;border-radius:50%;background:#ffe3a7;box-shadow:0 0 14px 5px #e8be7158;animation:pulseLoader 1s ease-in-out infinite alternate}
+@keyframes pulseLoader{from{opacity:.55;transform:scale(.8)}to{opacity:1;transform:scale(1.16)}}
+.loft-discover-progress{margin:0 0 10px;padding:4px 2px 8px;color:#e9cfaa;font-size:12px;line-height:1.4;border-bottom:1px solid #d2b78a3c}
+.loft-menu .loft-list button.seen:after{content:' ✓';color:#d5c18c;font-size:11px}
+.loft-menu .loft-replay-welcome{margin-top:10px;width:100%;font-size:12px;color:#d6c29f;min-height:44px}
+.loft-pet-chat{position:absolute;z-index:12;transform:translate(-50%,-100%);width:min(280px,43%);border:1px solid #e7d1a8;border-radius:13px;padding:13px 15px;background:#fff4df;color:#332b22;box-shadow:0 10px 35px #1a130c85;line-height:1.42;animation:welcomeIn .3s cubic-bezier(.17,.75,.25,1.17)}
+.loft-pet-chat[hidden]{display:none!important}
+.loft-pet-chat:after{content:'';position:absolute;width:16px;height:16px;bottom:-9px;left:calc(50% - 8px);transform:rotate(45deg);background:#fff4df;border-right:1px solid #e7d1a8;border-bottom:1px solid #e7d1a8}
+.loft-pet-chat p{font-size:14px;line-height:1.48;margin:6px 0 10px}
+.loft-pet-chat button{border:1px solid #b7a486;background:transparent;color:#514333;border-radius:6px;min-height:40px;font-size:12px;font-weight:600;padding:8px 10px}
+#loft-experience[data-layout=portrait] .loft-pet-chat{width:min(228px,70%);padding:11px}
+#loft-experience[data-layout=portrait] .loft-pet-chat p{font-size:13px}
+#loft-experience[data-layout=portrait] .loft-pet-chat button{min-height:44px}
+#editorial-close,#close,#folio-close{font:600 12px/1 Arial,sans-serif;width:auto;min-width:74px;height:40px;padding:8px 11px;border-radius:4px;white-space:nowrap}
+@media(max-width:700px){#folio-close{min-width:54px;font-size:11px;padding:6px 7px}#editorial-close,#close{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.loft-load-screen,.loft-loader-dot,.loft-pet-chat{animation:none!important;transition:none!important}}
+
+/* Compact grouped index: the actual work is always easy to find, and the playful
+   discovery layer never becomes a barrier to a recruiter. */
+.loft-menu{width:min(390px,calc(100vw - 44px));max-height:calc(100dvh - 82px);overflow:auto}
+.loft-menu #loft-menu-items{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.loft-menu .loft-list button{min-height:44px;line-height:1.25;padding:7px 10px;white-space:normal}
+.loft-menu-group{grid-column:1/-1;color:#d9bc91;font:600 11px/1.3 "Courier New",monospace;letter-spacing:.10em;text-transform:uppercase;margin:8px 0 0;padding:0 2px}
+.loft-menu-group:first-child{margin-top:1px}
+.loft-welcome:after{left:17%}
+#loft-experience[data-layout=portrait] .loft-menu{width:auto;max-height:66svh}
+#loft-experience[data-layout=portrait] .loft-welcome:after{left:calc(50% - 9px)}
+
+/* The making-of journal preserves the actual design artifacts as a mini exhibition. */
+.making-story .story-lead{font-size:17px;line-height:1.65;max-width:65ch}
+.story-timeline{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--edge);margin:24px 0 34px;padding:11px 0;color:var(--muted)}
+.story-timeline span{font-size:14px;text-align:center;border-right:1px solid var(--edge)}
+.story-timeline span:last-child{border:0}
+.story-chapter{border-top:1px solid var(--edge);padding-top:24px;margin:30px 0 36px}
+.story-stage-label{font:600 13px/1.4 Arial,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.making-story .story-chapter h2,.making-story .story-credit h2{margin:9px 0 13px}
+.story-image{position:relative;display:block;width:100%;padding:0;background:#211c18;border:1px solid var(--edge);border-radius:5px;overflow:hidden;color:white;cursor:zoom-in}
+.story-image img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.story-image.sketch{background:#b3ad9b}.story-image.sketch img{max-height:670px}
+.story-image span{position:absolute;right:8px;bottom:8px;padding:7px 10px;background:#221b15dd;border:1px solid #fff3d99c;border-radius:4px;font:12px Arial,sans-serif}
+.story-image:hover span,.story-image:focus-visible span{background:#533c28}
+.making-story .story-caption{font-size:13px;margin:9px 0 0}
+.story-variants{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:10px;margin:10px 0}
+.story-variants .portrait img{max-height:420px}
+.story-credit{border-top:1px solid var(--edge);padding-top:26px}
+@media(max-width:550px){.story-variants{grid-template-columns:1fr 1fr}.making-story .story-lead{font-size:16px}.story-image span{padding:5px 6px;font-size:10px}.story-timeline span{font-size:12px}}
+.loft-pet-pose{position:absolute;inset:0;background-image:var(--pet-day);background-size:100% 100%;background-repeat:no-repeat;opacity:0;pointer-events:none;transition:opacity .13s ease-out;z-index:2;mask-repeat:no-repeat}
+.loft-pet-pose:after{content:'';position:absolute;inset:0;background-image:var(--pet-night);background-size:100% 100%;background-repeat:no-repeat;opacity:var(--night-continuous,0);transition:opacity .45s}
+.loft-pet-pose.alert{opacity:1}
+.loft-pet-pose[data-pet=fitz]{mask-image:radial-gradient(ellipse 6.5% 11% at 76.1% 21.75%,black 73%,transparent 100%)}
+.loft-pet-pose[data-pet=murphy]{mask-image:radial-gradient(ellipse 5.9% 8.3% at 70.4% 34.2%,black 74%,transparent 100%)}
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=fitz]{mask-image:radial-gradient(ellipse 10% 8.1% at 80.1% 83.6%,black 75%,transparent 100%)}
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=murphy]{mask-image:radial-gradient(ellipse 11% 6.7% at 64% 76.0%,black 74%,transparent 100%)}
+@media(prefers-reduced-motion:reduce){.loft-pet-pose,.loft-pet-pose:after{transition:none}}
+
+/* The dogs react through their poses only: no hotspot bloom or outline. */
+.loft-pin[data-station=fitz]:hover i,.loft-pin[data-station=murphy]:hover i{transform:none;opacity:.78;box-shadow:0 0 0 3px #ebc88a31,0 0 12px 4px #ffddb75a}
+/* A short orientation phase reveals every object; all return to unobtrusive dots. */
+#loft-experience .loft-pin{display:flex;align-items:center;justify-content:center;gap:0;min-width:34px;min-height:34px;padding:0;border:1px solid transparent;background:transparent;box-shadow:none;white-space:nowrap;transition:background .3s,border-color .3s,padding .3s,box-shadow .3s}
+#loft-experience .loft-pin i{position:relative;width:8px;height:8px;opacity:.85;background:#fff0cb;box-shadow:0 0 0 3px #ebc88a31,0 0 12px 4px #ffddb75a}
+#loft-experience .loft-pin span{display:block;max-width:0;overflow:hidden;opacity:0;transition:max-width .27s ease,opacity .23s;white-space:nowrap}
+#loft-experience.guide-on .loft-pin{gap:5px;min-width:44px;min-height:28px;padding:5px 8px;background:#5b4b39dc;border-color:#f0e1c4c0;color:#fff3d9;font:650 12px/1.15 Arial,sans-serif;box-shadow:0 2px 9px #130f0a69}
+#loft-experience.guide-on .loft-pin span{max-width:116px;opacity:1}
+#loft-experience.guide-on .loft-pin i{width:5px;height:5px;box-shadow:0 0 7px #ffdc9c}
+#loft-experience.guide-on .loft-tag.active{opacity:0;pointer-events:none}
+#loft-experience.guide-on .loft-pin.active{opacity:1}
+#loft-experience[data-layout=portrait] .loft-pin{min-width:36px;min-height:36px;backdrop-filter:none}
+#loft-experience[data-layout=portrait].guide-on .loft-pin{min-height:29px;min-width:44px;font-size:10.5px;padding:4px 7px;backdrop-filter:blur(4px)}
+#loft-experience:not(.guide-on) .loft-pin[data-station=resume] i{box-shadow:0 0 0 3px #ebc88a31,0 0 12px 4px #ffddb75a}
+@media(prefers-reduced-motion:reduce){#loft-experience .loft-pin,#loft-experience .loft-pin span{transition:none}}
+
+/* Gold-foil title projected onto the existing photographic book cover. */
+.loft-live-plane.portfolio-cover{display:flex;align-items:center;justify-content:center;background:transparent!important;box-shadow:none!important;opacity:1;overflow:hidden;pointer-events:none;filter:none}
+.portfolio-cover span{color:#ceb786;font:600 34px/1 Georgia,serif;letter-spacing:.035em;text-shadow:0 1px 1px #211a12,0 -1px 0 #f0ddb27a;transform:translateY(-9px)}
+#loft-stage[data-ambient=night] .portfolio-cover span{color:#ac8654;text-shadow:0 1px 1px #18100c}
+
+/* Align the independently photographed portrait night pose with the chair. */
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=fitz]:after{transform:translate(-1%,-4.4%)}
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=murphy]:after{transform:translateY(.8%)}
+
+#loft-experience.guide-on .loft-pin,#loft-experience.guide-on .loft-pin span{transition:none}
+
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=fitz]{background-image:none}
+#loft-experience[data-layout=portrait] .loft-pet-pose[data-pet=fitz]:before{content:'';position:absolute;inset:0;background-image:var(--pet-day);background-size:100% 100%;transform:translate(-.9%,-4.0%);pointer-events:none}
+#loft-experience[data-layout=portrait]:not(.guide-on) .loft-pin{background:transparent;border-color:transparent;box-shadow:none;padding:0;gap:0;min-width:36px;min-height:36px;backdrop-filter:none}
+#loft-experience[data-layout=portrait]:not(.guide-on) .loft-pin i{width:7px;height:7px;background:#fff0cb;box-shadow:0 0 0 3px #ebc88a31,0 0 12px 4px #ffddb75a}
+
+/* A small physical switch plate, seated against the angled right-hand brick wall. */
+.loft-wall-switch{position:absolute;z-index:9;left:92.5%;top:31.2%;transform:translate(-50%,-50%);width:3.9%;height:6.4%;min-width:38px;min-height:40px;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer;display:grid;place-items:center;isolation:isolate}
+.switch-plate{position:relative;display:block;width:39%;height:62%;min-width:13px;min-height:20px;border-radius:2px;border:1px solid #c9b18b;background:linear-gradient(110deg,#f1e3c3 2%,#aa9170 92%);box-shadow:1px 2px 2px #130c0799,inset 1px 1px 1px #fff0d5;transform:skewY(27deg) rotate(-7deg);transition:filter .32s,box-shadow .2s;filter:brightness(.91);pointer-events:none}
+.switch-screw{position:absolute;left:50%;width:14%;height:6%;transform:translateX(-50%);border-radius:50%;background:#665443;box-shadow:0 0 1px #28180f}
+.switch-screw.top{top:11%}.switch-screw.bottom{bottom:11%}
+.switch-slot{position:absolute;left:33%;top:33%;width:34%;height:35%;background:#5b4632;border-radius:1px;box-shadow:inset 1px 1px 1px #352b21}
+.switch-toggle{position:absolute;top:13%;left:13%;width:78%;height:55%;background:linear-gradient(145deg,#f6eddb,#af9a7d);border-radius:1px;box-shadow:1px 1px 1px #24170c;transition:top .17s;transform:skewY(-6deg)}
+.loft-wall-switch[data-night=true] .switch-toggle{top:43%;background:linear-gradient(145deg,#ead09b,#aa7952)}
+.loft-wall-switch[data-night=true] .switch-plate{filter:brightness(.64) sepia(.22);box-shadow:1px 2px 2px #100a08cc,inset 1px 1px 1px #dfbc81}
+.loft-wall-switch:hover .switch-plate,.loft-wall-switch:focus-visible .switch-plate{filter:brightness(1.2);box-shadow:1px 2px 3px #160c0799,0 0 7px #ffe2ab9e}
+.wall-switch-label{position:absolute;right:83%;top:50%;transform:translateY(-50%);background:#5b4b39e8;color:#fff3d9;padding:5px 8px;border:1px solid #f0e1c4c0;border-radius:999px;white-space:nowrap;font:650 12px Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .22s;box-shadow:0 2px 9px #130f0a65}
+.loft-wall-switch:hover .wall-switch-label,.loft-wall-switch:focus-visible .wall-switch-label,#loft-experience.guide-on .wall-switch-label{opacity:1}
+.loft-wall-switch:focus-visible{outline:2px solid #ffedc7;outline-offset:1px;border-radius:4px}
+#loft-experience[data-layout=portrait] .loft-wall-switch{left:94.5%;top:36.7%;width:9%;height:5%}
+#loft-experience[data-layout=portrait] .wall-switch-label{font-size:10.5px}
+@media(prefers-reduced-motion:reduce){.switch-toggle,.switch-plate,.wall-switch-label{transition:none}}
+
+/* The reference portraits already include the correct daylight and night grade. */
+#loft-avatar.atlas-ready #loft-character,#loft-stage[data-ambient=night] #loft-avatar.atlas-ready #loft-character,#loft-stage[data-ambient=twilight] #loft-avatar.atlas-ready #loft-character{filter:brightness(var(--avatar-brightness,1)) contrast(var(--avatar-contrast,1));transition:filter .65s linear,transform .14s ease}
+
+/* Perspective-correct plate independent of the larger accessible click target. */
+.loft-wall-switch{left:91.73%;top:45.5%;width:4%;height:5.6%}
+#loft-experience[data-layout=portrait] .loft-wall-switch{left:96.17%;top:42%;width:9%;height:4.4%}
+.loft-live-plane.wall-switch-projection{opacity:1;overflow:visible;pointer-events:none;background:transparent;box-shadow:none;filter:drop-shadow(4px 5px 3px #2c1d13a0)}
+.wall-plate-face{display:block;position:absolute;inset:0;border-radius:4px;border:3px solid #b8a68b;background:linear-gradient(125deg,#dac9a8 4%,#b9a78b 95%);box-shadow:inset 2px 2px 3px #f0debc,inset -2px -2px 3px #63503a60;transition:filter .25s;filter:brightness(.92)}
+.wall-plate-face .switch-screw{width:10%;height:6%;box-shadow:0 0 2px #37251a}
+.wall-switch-projection[data-night=true] .wall-plate-face{filter:brightness(.63) sepia(.23)}
+.wall-switch-projection[data-night=true] .switch-toggle{top:43%;background:linear-gradient(145deg,#ead09b,#aa7952)}
+.wall-switch-projection.active .wall-plate-face{filter:brightness(1.12)}
+.wall-switch-projection[data-night=true].active .wall-plate-face{filter:brightness(.85)}
+/* Printed portfolio textures sit in the same plane as the underlying paper. */
+.loft-live-plane.paper-print{opacity:1;background:#eee4d1;box-shadow:none;overflow:hidden;pointer-events:none;filter:brightness(calc(.88 - var(--night-continuous,0)*.24)) sepia(calc(.06 + var(--night-continuous,0)*.16))}
+.loft-live-plane.paper-print img{width:100%;height:100%;display:block;mix-blend-mode:multiply}
+.drawing-print img[src*="loft-art-sketch"]{transform:scale(1.12);object-position:50% 49%}
+.loft-live-plane.photo-print{background:#dfd3b8;filter:brightness(calc(.90 - var(--night-continuous,0)*.25)) sepia(calc(.02 + var(--night-continuous,0)*.12))}
+.loft-live-plane.plan-print{filter:brightness(calc(.82 - var(--night-continuous,0)*.23)) sepia(calc(.10 + var(--night-continuous,0)*.15))}
+.real-plan-screen{height:100%;width:100%;object-fit:cover;display:block;filter:contrast(.89)}
+/* Actual web and AI work, oriented along each monitor's own horizontal and vertical axes. */
+.loft-live-plane.code-plane,.loft-live-plane.visual-plane{padding:0;background:#10171d;overflow:hidden;box-shadow:inset 0 0 7px #9be7ff28}
+.screen-browser-chrome{position:absolute;top:0;left:0;right:0;height:16%;background:linear-gradient(#222d38,#17212a);display:flex;gap:4px;align-items:center;padding:0 7px;z-index:1;border-bottom:1px solid #465967;color:#bdd2d9}
+.screen-browser-chrome i{width:5px;height:5px;border-radius:50%;background:#a5b7bf;opacity:.68}
+.screen-browser-chrome span{font:600 10px/1 Arial,sans-serif;white-space:nowrap;overflow:hidden;max-width:82%;color:#d3e0df}
+.screen-browser-viewport{position:absolute;inset:16% 0 0;overflow:hidden;background:#17212b;display:grid;place-items:center}
+.screen-browser-viewport img{display:block;width:100%;height:100%;object-fit:contain;animation:screenWorkPan 6s ease-in-out infinite alternate;opacity:.94}
+@keyframes screenWorkPan{from{transform:scale(1.0) translateY(0)}to{transform:scale(1.07) translateY(-2%)}}
+/* Small traditional fabric wall banners, using the original university logos. */
+.loft-live-plane.campus-banner{opacity:1;background:transparent;box-shadow:none;overflow:visible;filter:brightness(calc(.93 - var(--night-continuous,0)*.20)) sepia(calc(.025 + var(--night-continuous,0)*.09)) drop-shadow(4px 6px 3px #1c100981)}
+.banner-rod{position:absolute;top:1%;left:-4%;right:-4%;height:5%;border-radius:5px;background:linear-gradient(#604a32,#cab28a,#6e5237);box-shadow:0 1px 2px #23140c}
+.banner-fabric{position:absolute;inset:4% 4% 2%;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);display:flex;flex-direction:column;align-items:center;padding:12% 7%;border-top:4px solid #e1cc9c;box-shadow:inset 4px 0 12px #0002,inset -4px 0 12px #0003;background:repeating-linear-gradient(92deg,#ffffff03 0 2px,#00000005 2px 4px),linear-gradient(100deg,#cf5d18,#e16a20 46%,#b74b0f);color:#fff1d4}
+.banner-fabric::after{content:'';position:absolute;inset:3% 4% 25%;border:2px solid #e8d3b291;pointer-events:none}
+.banner-fabric img{width:64%;height:48%;object-fit:contain;margin-top:8%;margin-bottom:10%}
+.clemson .banner-fabric img{filter:brightness(0) invert(.95)}
+.charleston .banner-fabric{background:repeating-linear-gradient(92deg,#ffffff03 0 2px,#00000005 2px 4px),linear-gradient(100deg,#69202d,#8b2d3e 48%,#541621)}
+.charleston .banner-fabric img{width:70%;height:49%;margin-top:6%;margin-bottom:8%}
+.banner-fabric span{font:800 22px/1.04 Georgia,serif;text-align:center;letter-spacing:.025em;text-shadow:1px 1px 1px #4624158a;white-space:nowrap}
+.charleston .banner-fabric span{font-size:15px}
+.banner-fabric i{display:block;width:32%;height:2px;background:#e7cfa293;margin-top:7%}
+@media(prefers-reduced-motion:reduce){.screen-browser-viewport img{animation:none}}
+/* Display Raymond’s actual work even before someone hovers; motion is opt-in. */
+#loft-stage .arch-render.has-frame,#loft-stage .arch-plan,#loft-stage .code-plane,#loft-stage .visual-plane{opacity:1}
+#loft-stage:not([data-code-screen=true]) .screen-browser-viewport img{animation-play-state:paused}
+#loft-stage:not([data-arch-screen=true]) .arch-render img{animation-play-state:paused}
+#loft-stage[data-ambient=night] .paper-print{filter:brightness(.68) sepia(.15)}
+/* The label floats just above the wall control, clear of the technology station. */
+.wall-switch-label{top:-2px;right:-2px;transform:translateY(-100%)}
+#loft-experience[data-layout=portrait] .wall-switch-label{top:-2px;right:2px;transform:translateY(-100%)}
+
+/* Clean object discovery: no luminous borders, background dimming, or glow. */
+#loft-focus-outline{display:none}
+#loft-stage .loft-highlight.active{filter:none;transform:scale(1.01);opacity:.75}
+#loft-stage .loft-highlight[data-station=render].active,#loft-stage .loft-highlight[data-station=code].active,#loft-stage .loft-highlight[data-station=music].active,#loft-stage .loft-highlight[data-station=art].active,#loft-stage .loft-highlight[data-station=photo].active,#loft-stage .loft-highlight[data-station=process].active{opacity:0}
+#loft-experience .loft-pin i,#loft-experience.guide-on .loft-pin i,#loft-experience[data-layout=portrait]:not(.guide-on) .loft-pin i,#loft-experience:not(.guide-on) .loft-pin[data-station=resume] i{box-shadow:0 1px 2px #2d1d12a0;border:1px solid #f6e6c5;background:#f9e9c7}
+#loft-experience .loft-pin:hover i,#loft-experience .loft-pin.active i,#loft-experience .loft-pin:focus-visible i{box-shadow:0 1px 2px #2d1d12a0;transform:scale(1.08);opacity:1}
+.loft-tag{box-shadow:0 3px 12px #21180f82}
+.loft-tag:after{box-shadow:none}
+.wall-switch-projection.active .wall-plate-face{filter:brightness(.92)}
+.wall-switch-projection[data-night=true].active .wall-plate-face{filter:brightness(.63) sepia(.23)}
+@media(prefers-reduced-motion:reduce){#loft-stage .loft-highlight.active{transform:none}}
+
+/* Paper stock and artwork follow the easel plane, with no extra rotation or stretched portrait. */
+.loft-live-plane.easel-main,.loft-live-plane.easel-study{background:#dfd8c8;box-shadow:none;overflow:hidden}
+.loft-live-plane.easel-main img,.loft-live-plane.easel-study img{width:100%;height:100%;object-fit:contain;object-position:center;transform:none;mix-blend-mode:multiply}
+.loft-live-plane.easel-study img[src*="loft-art-sketch"]{transform:none}
+.loft-live-plane.easel-study img[src*="loft-art-cornice"]{object-fit:contain;transform:none}
+.loft-live-plane.easel-main,.loft-live-plane.easel-study{background:#e5dfd1}
+.loft-live-plane.easel-main img,.loft-live-plane.easel-study img{mix-blend-mode:normal}
+
+</style>
 </head>
 <body>
 <main class="frame" aria-label="Raymond Gross's studio">
 <div class="scene-viewport" id="scene-viewport" tabindex="0" aria-label="Explore the studio. Scroll or drag to move around the desk.">
-<div class="stage" id="stage" aria-label="Interactive architectural studio, with a rotating drawing in progress"><img class="photo" src="desk.webp" fetchpriority="high" decoding="async" width="1672" height="941" alt="An overhead photograph of a sunlit architect's desk with a laptop, books, architectural drawings and a person sketching."><img class="night-photo" id="night-photo" data-src="desk-night.webp" decoding="async" alt="" aria-hidden="true"><div class="layer" id="layers"></div><div class="ambient-light"></div><div class="drawing-display" id="drawing-display" aria-hidden="true"><img id="draw-a" decoding="async" alt=""><img id="draw-b" decoding="async" alt=""></div><div id="foreground" aria-hidden="true"></div><div class="render-display" id="render-display" aria-hidden="true"><img id="render-a" decoding="async" alt=""><img id="render-b" decoding="async" alt=""><div class="screen-sheen"></div></div><div class="phone-display" id="phone-display" data-effect="contact" aria-hidden="true"><span>RG</span><small>Contact</small></div><div id="player-indicator" class="player-indicator" aria-hidden="true">OTHERSELF</div><div id="clock-display" class="clock-display" aria-hidden="true"></div><div class="resume-print" id="resume-print" aria-hidden="true">
+<div class="stage" id="stage" aria-label="Interactive architectural studio, with a rotating drawing in progress"><img class="photo" loading="lazy" data-src="desk.webp" decoding="async" width="1672" height="941" alt="An overhead photograph of a sunlit architect's desk with a laptop, books, architectural drawings and a person sketching."><img class="night-photo" id="night-photo" data-src="desk-night.webp" decoding="async" alt="" aria-hidden="true"><div class="layer" id="layers"></div><div class="ambient-light"></div><div class="drawing-display" id="drawing-display" aria-hidden="true"><img id="draw-a" decoding="async" alt=""><img id="draw-b" decoding="async" alt=""></div><div id="foreground" aria-hidden="true"></div><div class="render-display" id="render-display" aria-hidden="true"><img id="render-a" decoding="async" alt=""><img id="render-b" decoding="async" alt=""><div class="screen-sheen"></div></div><div class="phone-display" id="phone-display" data-effect="contact" aria-hidden="true"><span>RG</span><small>Contact</small></div><div id="player-indicator" class="player-indicator" aria-hidden="true">OTHERSELF</div><div id="clock-display" class="clock-display" aria-hidden="true"></div><div class="resume-print" id="resume-print" aria-hidden="true">
   <figure class="resume-photo"><img src="https://www.raymond144.com/Assets/Headshot.jpg" alt=""><span class="paperclip"></span></figure>
   <div class="print-name">Raymond Gross</div><div class="print-role">TECHNICAL DESIGNER</div>
   <p id="print-about"></p>
@@ -287,8 +1100,84 @@ html[data-mood="night"]{--paper:#22251d;--ink:#f6e8cc;--muted:#cabba1;--edge:#58
 <div class="mobile-list" id="mobile" hidden></div>
 </main>
 <dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-inner"><div class="drawer-head"><span>RAYMOND144 / INSIDE THE STUDIO</span><button class="close" id="close" aria-label="Close">&times;</button></div><div id="drawer-content"></div><button class="return" id="return">Return to the desk</button></div></dialog>
-<script src="studio-assets.js"></script>
-<script src="flipbook.js"></script>
+<script>
+const siteOrigin='https://www.raymond144.com/';
+const publicAsset=(path)=>siteOrigin+path.split('/').map(encodeURIComponent).join('/');
+const renders=[
+ ['Courtyard House','Ai Images/AI_Courtyard House.png','AI visualization'],
+ ['New Zealand Mountain House','Ai Images/AI_New Zealand Mountian House.png','AI visualization'],
+ ['Adaptive Reuse: Urban','Ai Images/Adaptive Reuse Urban.jpg','AI visualization'],
+ ['Adaptive Reuse','Ai Images/Adaptive reuse.jpg','AI visualization'],
+ ['Edge Study I','Ai Images/Edge 1.jpg','AI visualization'],
+ ['Edge Study II','Ai Images/Edge 2.jpg','AI visualization'],
+ ['Future Memories','Ai Images/Future Memories 1.jpg','AI visualization'],
+ ['Interior Kitchen','Ai Images/Interior Kitchen.jpg','AI visualization'],
+ ['Mid-Century Dream II','Ai Images/MidCentury Dream 2.jpg','AI visualization'],
+ ['Mid-Century Dream','Ai Images/MidCentury Dream.jpg','AI visualization'],
+ ['Mid-Century Modern House','Ai Images/MidCentury Modern House.jpg','AI visualization'],
+ ['Modern Oasis','Ai Images/Modern Oasis.jpg','AI visualization'],
+ ['Mountain House','Ai Images/Mountain House.jpg','AI visualization'],
+ ['Urban Townhouses','Ai Images/Urban Townhouses.jpg','AI visualization'],
+ ['Corner Shot','Renders/Corner Shot.PNG','Render'],
+ ['Urban Oasis','Renders/URBAN OASIS RENDER REDO 1.PNG','Render']
+].map(([title,path,kind])=>({title,url:publicAsset('Personal Work/'+path),kind}));
+const drawings=[
+ '3DAF7951-2485-41A7-831C-BEB125025F93.PNG','57ABA509-3DB1-439C-A8D4-9BD7C23BDB66.PNG','IMG_0242.jpg','IMG_0512.jpg','IMG_3245.JPG','IMG_5139.JPG','IMG_5151.jpg','IMG_8061.JPG','Legends Never Die Drawing.jpg','UXBAE9568.JPG','65837531037__01803C16-63F8-47DE-B127-A4E030921823.jpg','IMG_0095.jpg','IMG_1704.jpg','IMG_1944.jpg','IMG_1947.jpg','IMG_1949.jpg','IMG_1954.jpg','IMG_5766.jpg','IMG_8135.jpg','IMG_8185.jpg'
+].map((filename,i)=>({title:filename==='Legends Never Die Drawing.jpg'?'Legends Never Die':'Drawing '+(i+1),url:publicAsset('Personal Work/Drawings/'+filename),kind:'Original portfolio drawing'}));
+const drawingCrops={
+ 4:[.10,.10,.88,.80], 7:[.17,.13,.81,.91], 8:[.09,.07,.91,.94],
+ 10:[.02,.18,.98,.91], 13:[.14,.15,.89,.88], 14:[.055,.11,.90,.90],
+ 15:[.085,.105,.825,.825], 16:[.14,.065,.87,.885]
+};
+const documents={
+ resume:publicAsset('Documents/Raymond_Gross_Resume.pdf'),
+ professional:publicAsset('Documents/Profession Portfolio 2025.pdf'),
+ academic:publicAsset('Documents/Grad school Portfolio 2022.pdf')
+};
+// Original OTHERSELF songs and their supplied embedded cover artwork.
+const approvedTracks=[
+ {title:'Good Old Days',url:'music-good-old-days.mp3',cover:'music-good-old-days.webp',duration:206.904},
+ {title:'Make a Move',url:'music-make-a-move.mp3',cover:'music-make-a-move.webp',duration:386.280},
+ {title:'One Of Us',url:'music-one-of-us.mp3',cover:'music-one-of-us.webp',duration:329.904}
+];
+
+</script>
+<script>
+(() => {
+ const books={
+  professional:{name:'Professional portfolio',label:'Selected work · 2025',count:21,ratio:1190.55/841.89,prefix:'pro',pdf:'https://www.raymond144.com/Documents/Profession%20Portfolio%202025.pdf'},
+  academic:{name:'School portfolio',label:'Graduate architecture · 2022',count:42,ratio:960/1080,prefix:'school',pdf:'https://www.raymond144.com/Documents/Grad%20school%20Portfolio%202022.pdf'}
+ };
+ const book=document.createElement('dialog');
+ book.id='portfolio-book';book.setAttribute('aria-labelledby','folio-title');
+ book.innerHTML='<div class="folio-shell"><div class="folio-head"><div><h2 id="folio-title"></h2><span class="folio-meta" id="folio-meta"></span></div><div class="folio-head-actions"><button class="folio-btn" id="folio-zoom" type="button" aria-pressed="false">Zoom</button><a class="folio-download" id="folio-download" target="_blank" rel="noopener">PDF</a><button class="folio-btn folio-close" id="folio-close" type="button" aria-label="Close portfolio">&times;</button></div></div><div class="folio-window" id="folio-window" tabindex="0" aria-label="Portfolio pages"><div class="folio-center" id="folio-center"><div class="folio-pages" id="folio-pages"></div></div><div class="folio-loading" id="folio-loading" hidden>Loading page…</div></div><div class="folio-footer"><button class="folio-btn" id="folio-prev" type="button" aria-label="Previous page">‹ Previous</button><div class="folio-navigation"><span class="folio-status" id="folio-status" aria-live="polite"></span><select id="folio-select" class="folio-select" aria-label="Go to page"></select><span class="folio-keys">Swipe / arrows</span></div><button class="folio-btn" id="folio-next" type="button" aria-label="Next page">Next ›</button></div></div>';
+ document.body.append(book);
+ const $=id=>document.getElementById(id),area=$('folio-window'),center=$('folio-center'),pages=$('folio-pages'),loading=$('folio-loading'),prev=$('folio-prev'),next=$('folio-next'),jump=$('folio-select'),zoomButton=$('folio-zoom');
+ let key=null,info=null,index=1,zoom=1,focusBack=null,seq=0,busy=false,visible=[],lastMode=false,touch=null;
+ const spreadMode=()=>key==='academic'&&area.clientWidth>=800&&area.clientWidth/area.clientHeight>1.12;
+ const getSpread=(n,mode=spreadMode())=>{if(!mode||n===1||n===info.count)return [n];let left=n%2===0?n:n-1;return [left,left+1].filter(v=>v<=info.count)};
+ const url=p=>('folio-'+info.prefix+'-'+String(p).padStart(2,'0')+'.webp');
+ const getImage=p=>new Promise((resolve,reject)=>{const im=new Image();im.className='folio-page';im.alt=info.name+', page '+p;im.decoding='async';im.draggable=false;im.onload=()=>resolve(im);im.onerror=reject;im.src=url(p)});
+ const layout=()=>{if(!book.open||!info||!visible.length)return;const ratio=info.ratio*visible.length;const pad=area.clientWidth<720?20:36;let w=Math.min(area.clientWidth-pad,(area.clientHeight-pad)*ratio);w=Math.max(100,w);center.style.width=w*zoom+'px';center.style.height=w/ratio*zoom+'px';center.style.margin=zoom>1?'auto':'auto';area.dataset.zoom=String(zoom>1)};
+ const updateControls=()=>{const first=visible[0]||index,last=visible.at(-1)||index;$('folio-status').textContent=(first===last?first:first+'–'+last)+' / '+info.count;jump.value=String(index);prev.disabled=busy||first<=1;next.disabled=busy||last>=info.count};
+ function prefetch(){const a=visible[0],b=visible.at(-1);for(const n of [a-1,b+1,b+2])if(n>0&&n<=info.count){const im=new Image();im.src=url(n)}}
+ function flip(old,dir){if(!old||!dir||zoom>1||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const fl=document.createElement('div');fl.className='folio-turn '+(dir>0?'forward':'backward');let multi=visible.length===2;fl.style.width=multi?'50%':'100%';fl.style.left=multi&&dir>0?'50%':'0';const im=old.cloneNode(true);im.style.width='100%';im.style.height='100%';fl.append(im);center.append(fl);fl.addEventListener('animationend',()=>fl.remove(),{once:true});setTimeout(()=>fl.remove(),700)}
+ async function render(n,dir=0){if(!book.open||!info)return;const my=++seq,nums=getSpread(Math.min(info.count,Math.max(1,n))),old=dir>0?pages.lastElementChild:pages.firstElementChild;busy=true;updateControls();loading.hidden=false;loading.textContent='Loading page…';try{const ims=await Promise.all(nums.map(getImage));if(my!==seq||!book.open)return;visible=nums;index=Math.min(info.count,Math.max(1,n));lastMode=spreadMode();pages.replaceChildren(...ims);pages.dataset.spread=String(nums.length===2);layout();flip(old,dir);busy=false;loading.hidden=true;updateControls();area.scrollTo({top:0,left:0,behavior:'instant'});prefetch()}catch(e){if(my!==seq)return;busy=false;loading.hidden=false;loading.textContent='This page could not load. Try again or use the PDF link.';updateControls()}}
+ function turn(dir){if(!visible.length||busy)return;const n=dir>0?visible.at(-1)+1:visible[0]-1;if(n<1||n>info.count)return;render(n,dir);window.studioPageSound?.()}
+ prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);jump.onchange=()=>render(Number(jump.value),Number(jump.value)>index?1:-1);
+ zoomButton.onclick=()=>{const mobile=matchMedia('(max-width:820px), (max-height:520px) and (orientation:landscape)').matches;zoom=zoom===1?1.8:mobile&&zoom===1.8?2.6:1;zoomButton.textContent=zoom===1?'Zoom':zoom===1.8&&mobile?'Zoom +':'Fit';zoomButton.setAttribute('aria-pressed',String(zoom>1));layout();area.scrollTo({top:0,left:0,behavior:'instant'})};
+ $('folio-close').onclick=()=>book.close();
+ book.addEventListener('close',()=>{seq++;busy=false;visible=[];pages.replaceChildren();center.querySelectorAll('.folio-turn').forEach(x=>x.remove());focusBack?.focus()});
+ book.addEventListener('click',e=>{if(e.target===book)book.close()});
+ book.addEventListener('keydown',e=>{if(e.target===jump)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}else if(e.key==='Home'){e.preventDefault();render(1,-1)}else if(e.key==='End'){e.preventDefault();render(info.count,1)}});
+ area.addEventListener('touchstart',e=>{if(zoom!==1||e.touches.length!==1){touch=null;return}touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+ area.addEventListener('touchend',e=>{if(!touch||zoom!==1)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)turn(dx<0?1:-1)},{passive:true});
+ area.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+ new ResizeObserver(()=>{if(!book.open||!info)return;if(visible.length&&lastMode!==spreadMode()){render(index)}else layout()}).observe(area);
+ window.openPortfolioBook=(which,from,startPage=1)=>{if(!books[which])return;key=which;info=books[key];focusBack=from||document.activeElement;index=1;visible=[];zoom=1;busy=false;zoomButton.textContent='Zoom';zoomButton.setAttribute('aria-pressed','false');$('folio-title').textContent=info.name;$('folio-meta').textContent=info.label;$('folio-download').href=info.pdf;$('folio-download').setAttribute('aria-label','Download original '+info.name+' PDF');jump.replaceChildren(...Array.from({length:info.count},(_,i)=>{const op=document.createElement('option');op.value=i+1;op.textContent='Page '+(i+1);return op}));book.showModal();render(Math.max(1,Math.min(info.count,Number(startPage)||1)));$('folio-close').focus()};
+})();
+
+</script>
 <script>
 const profileStatement='Architectural designer and Technical Designer at Gensler in Charlotte, with experience across retail, commercial, mixed-use, residential, and community-focused projects. Combines design development, architectural visualization, BIM, and technical problem-solving with a strong foundation in construction documentation and construction administration. Focused on connecting design intent, human experience, and the realities of construction, from early concepts through built work.';
 const headshotUrl='https://www.raymond144.com/Assets/Headshot.jpg';
@@ -375,7 +1264,7 @@ moodControl.addEventListener('pointercancel',()=>{delete moodControl.dataset.dra
 moodControl.addEventListener('click',()=>{if(skipSwitchClick){skipSwitchClick=false;return}toggleLamp()});document.getElementById('lighting-auto').addEventListener('click',restoreAuto);
 setInterval(updateLighting,1000);
 const nightPhoto=document.getElementById('night-photo');
-function ensureNight(){if(!nightPhoto.getAttribute('src'))nightPhoto.src=nightPhoto.dataset.src}
+function ensureNight(){}
 nightPhoto.addEventListener('load',()=>{root.dataset.nightPhoto='true'});nightPhoto.addEventListener('error',()=>{nightPhoto.hidden=true});
 const dayPhoto=document.querySelector('.photo');
 function preloadNightWhenIdle(){if(window.requestIdleCallback)requestIdleCallback(ensureNight,{timeout:3500});else setTimeout(ensureNight,1400)}
@@ -440,7 +1329,7 @@ function swapMedia(type,list,index){const a=document.getElementById(type+'-a'),b
 function advanceRender(){renderIndex=(renderIndex+1)%renders.length;swapMedia('render',renders,renderIndex)}
 function advanceDrawing(){drawIndex=(drawIndex+1)%drawings.length;swapMedia('draw',drawings,drawIndex)}
 swapMedia('render',renders,renderIndex);swapMedia('draw',drawings,drawIndex);
-setInterval(()=>{if(!document.hidden&&!document.querySelector("dialog[open]")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)advanceRender()},8000);setInterval(()=>{if(!document.hidden&&!document.querySelector("dialog[open]")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)advanceDrawing()},75000);
+
 let activeGallery=null,galleryPosition=0;
 function showGallery(type){activeGallery=type;const data=type==='render'?renders:drawings;galleryPosition=type==='render'?(currentRender<0?renderIndex:currentRender):(currentDrawing<0?drawIndex:currentDrawing);const block=document.createElement('div');block.innerHTML='<div class="gallery-frame"><img id="gallery-img" decoding="async" loading="lazy" alt=""></div><div class="gallery-controls"><button id="gallery-prev" type="button">Previous</button><span id="gallery-caption" class="gallery-caption"></span><button id="gallery-next" type="button">Next</button></div>';document.getElementById('drawer-content').append(block);function renderGallery(){const item=data[galleryPosition];document.getElementById('gallery-img').src=item.url;document.getElementById('gallery-img').alt=item.title;document.getElementById('gallery-caption').textContent=item.title+' · '+item.kind+' · '+(galleryPosition+1)+'/'+data.length}document.getElementById('gallery-prev').onclick=()=>{galleryPosition=(galleryPosition+data.length-1)%data.length;renderGallery()};document.getElementById('gallery-next').onclick=()=>{galleryPosition=(galleryPosition+1)%data.length;renderGallery()};renderGallery()}
 const audio=new Audio();audio.preload='none';audio.volume=.7;
@@ -525,6 +1414,588 @@ viewport.addEventListener('keydown',e=>{const directions={ArrowLeft:[-1,0],Arrow
 requestAnimationFrame(centerViewport);window.addEventListener('resize',centerViewport);
 
 </script>
-<script src="studio-extras.js"></script>
+<script>
+(() => {
+'use strict';
+const el=(id)=>document.getElementById(id),root=document.documentElement;
+const photos=['055B7532-92DD-4DD3-97FC-7D4C03614FEB.PNG','16846B58-B6A4-4939-B9BD-C25E3203C8A1.PNG','1938DD75-F1C8-4615-99C3-601B296BE50B.PNG','3C100314-BBF5-4C53-B52D-8A83CE6406D3.PNG','5312D450-C94C-4BE7-A793-128360A54377.PNG','60729F97-D8B8-4A6A-956D-16047A24DDCD.PNG','640D9029-A2E8-4CD0-87EC-CCEE79E0C803.PNG','7EA95ADC-FDCA-4350-A821-25986D3725BC.PNG','A718914D-6A0A-475F-B5AB-872DF80DDEB9.PNG','B7F16504-ACE8-4F18-87D2-C47641C21A0E.JPG','CBE2BAEF-0A5A-4C9B-9515-0DE03779C369.JPG','Enlight68.JPG','Enlight74.JPG','IMG_2353.jpg','IMG_3948.JPG','IMG_7680.jpg'].map((x,i)=>({title:'Photograph '+(i+1),url:publicAsset('Personal Work/Photography/'+x)}));
+const projects=[
+ {slug:'sunken-plaza',title:'Sunken Plaza Retail Entry',place:'Charlotte, NC · 2023',page:4,last:6,role:'Collaborative design with a mentor at 505 Design.',desc:'An adaptive reuse project for a historic 1929 warehouse. A sculptural, accessible entry connects the lower floor to the street while retaining the character of the original structure.',stages:[[4,'Design intent','The street-facing entry, existing context and design concept.'],[5,'Architectural development','Exterior elevation, site context and photographs of the installed entry, from the original portfolio.'],[6,'Interior resolution','Landing, stairs, ramp and material coordination.']]},
+ {slug:'ice-cream-shop',title:'Ice Cream Shop',place:'Houston, TX · in progress in 2025 portfolio',page:7,last:9,role:'Collaborative retail design and technical development.',desc:'Reimagining a former home and commercial addition as a retail environment, balancing brand identity and customer flow with the constraints of an existing structure.',stages:[[7,'Design challenge','Existing-building conditions and the design strategy.'],[8,'Technical drawings','Documented architectural solutions and details.'],[9,'Construction-phase challenges','Coordination of irregular slabs, ceilings, roof layers and building systems.']]},
+ {slug:'commercial-guidelines',title:'Commercial Guidelines',place:'Yulee, FL · 2022',page:10,last:13,role:'Collaborated with a colleague at 505 Design.',desc:'A cohesive but flexible architectural framework for a new community, balancing massing, local context, character and specific development needs.',stages:[[10,'Planning and vision','Site context, transects and guiding architectural principles.'],[12,'Building typologies','Building forms appropriate to each transect.'],[13,'Design standards','Guidelines for the community’s architectural identity.']]},
+ {slug:'newfield',title:'Newfield Concepts',place:'Palm City, FL · 2022',page:14,last:16,role:'Led design concepts in collaboration with the team.',desc:'A design vision for a farm-oriented community, exploring agrarian references, entry monuments, public identity and communal buildings.',stages:[[14,'Identity and concept','Monument signage and early concept studies.'],[15,'Welcome center','An arrival experience for the community.'],[16,'Brewery','Design concepts responding to proximity to the farm.']]},
+ {slug:'village-creation',title:'Village Creation',place:'Florida · professional portfolio',page:17,last:17,role:'Design modeling and visualization with client and urban planning team.',desc:'A mixed-use development organized around a lake, with retail, multifamily housing and an entertainment area. Visualizations communicate the proposed design, not proof of completed construction.',stages:[[17,'Master planning and visualization','Architectural modeling and rendering based on the planning footprints.']]}
+];
+const pageURL=n=>'folio-pro-'+String(n).padStart(2,'0')+'.webp';
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const chrome=document.querySelector('.scene-chrome'),stage=el('stage'),idx=el('desk-index'),idxBtn=el('index-toggle');
+const identity=document.querySelector('.scene-identity');
+const sig=document.createElement('span');sig.className='signature';sig.textContent='RAYMOND144 / INSIDE THE STUDIO';identity.append(sig);
+const quick=document.createElement('button');quick.type='button';quick.className='quick-view';quick.textContent='At a glance';quick.addEventListener('click',()=>openEditorial('overview',quick));chrome.append(quick);
+const atmos=document.createElement('button');atmos.type='button';atmos.className='atmosphere-button';atmos.innerHTML='<span class="atmosphere-dot"></span><span id="atmos-label">Studio atmosphere</span>';atmos.addEventListener('click',()=>openEditorial('atmosphere',atmos));chrome.append(atmos);
+['weather-film','season-film'].forEach(c=>{const x=document.createElement('div');x.className=c;x.setAttribute('aria-hidden','true');stage.insertBefore(x,el('buttons'))});
+const indexGroups=[
+ ['Portfolio',[['overview','At a glance'],['selected','Selected projects'],['resume','Experience & résumé'],['professional','Professional portfolio'],['academic','School portfolio'],['process','Design process']]],
+ ['Creative studio',[['visualization','Visualization'],['journal','Studio journal'],['lab','Drawings & experiments'],['photography','Photography'],['music','OTHERSELF music']]],
+ ['Personal',[['about','About Raymond'],['contact','Contact'],['atmosphere','Studio atmosphere']]]
+];
+const originalDrawer=new Set(['resume','professional','academic','visualization','lab','music','about','contact']);
+idx.replaceChildren();
+for(const [group,items] of indexGroups){const label=document.createElement('div');label.className='index-section';label.textContent=group;idx.append(label);for(const [key,title] of items){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>{closeIndex();originalDrawer.has(key)?openDrawer(key,idxBtn):openEditorial(key,idxBtn)};idx.append(b)}}
+// Phone studio: the same photographic canvas, sized for the available viewport.
+const sceneViewport=el('scene-viewport');
+const fitDeskButton=document.createElement('button');
+fitDeskButton.type='button';
+fitDeskButton.textContent='Fit whole desk';
+fitDeskButton.setAttribute('aria-pressed','false');
+idx.append(fitDeskButton);
+const mobileDock=document.createElement('nav');
+mobileDock.className='mobile-dock';
+mobileDock.setAttribute('aria-label','Mobile studio navigation');
+mobileDock.innerHTML='<div class="mobile-zones" role="group" aria-label="Desk views"><button type="button" data-zone="0" aria-pressed="false" aria-label="Explore portfolio side">Portfolio</button><button type="button" data-zone="1" aria-pressed="true" aria-label="Explore the drawing desk">Drawing</button><button type="button" data-zone="2" aria-pressed="false" aria-label="Explore the studio side">Studio</button><button type="button" id="mobile-fit" aria-pressed="false" aria-label="Fit whole desk">Full desk</button></div><div class="mobile-shortcuts" role="group" aria-label="Portfolio shortcuts"><button type="button" data-mobile-open="overview" aria-label="At a glance">Overview</button><button type="button" data-mobile-open="professional" aria-label="Open professional portfolio">Work</button><button type="button" data-mobile-open="academic" aria-label="Open school portfolio">School</button><button type="button" data-mobile-open="resume" aria-label="Open experience and résumé">Résumé</button><button type="button" data-mobile-open="contact" aria-label="Open contact information">Contact</button></div>';
+chrome.append(mobileDock);
+const mobileFit=el('mobile-fit'),zoneButtons=[...mobileDock.querySelectorAll('[data-zone]')];
+const mobileMusic=document.createElement('button');
+mobileMusic.type='button';mobileMusic.className='mobile-music';mobileMusic.textContent='♫ Music';mobileMusic.setAttribute('aria-label','Open OTHERSELF music player');mobileMusic.onclick=()=>openDrawer('music',mobileMusic);chrome.append(mobileMusic);
+new MutationObserver(()=>{const active=el('player-indicator').textContent==='PLAYING';mobileMusic.dataset.playing=String(active);mobileMusic.textContent=active?'♫ Playing':'♫ Music';mobileMusic.setAttribute('aria-label',active?'Open playing music controls':'Open OTHERSELF music player')}).observe(el('player-indicator'),{childList:true,characterData:true,subtree:true});
+function syncMobileViews(){
+ const fitting=sceneViewport.dataset.fit==='true',limit=Math.max(0,sceneViewport.scrollWidth-sceneViewport.clientWidth);
+ const zone=limit>1?Math.round(sceneViewport.scrollLeft/limit*2):1;
+ zoneButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!fitting&&i===zone)));
+ mobileFit.textContent=fitting?'Explore':'Full desk';mobileFit.setAttribute('aria-label',fitting?'Return to immersive view':'Fit whole desk');mobileFit.setAttribute('aria-pressed',String(fitting));
+}
+function setDeskFit(fitting){
+ if(fitting)sceneViewport.dataset.fit='true';else delete sceneViewport.dataset.fit;
+ fitDeskButton.textContent=fitting?'Return to immersive view':'Fit whole desk';
+ fitDeskButton.setAttribute('aria-pressed',String(fitting));
+ closeIndex();
+ requestAnimationFrame(()=>{
+  centerViewport();
+  document.querySelector('.desktop-hint').textContent=fitting?'Click an object to explore':(sceneViewport.scrollWidth-sceneViewport.clientWidth>50?'Drag to explore · Click an object':'Explore the objects on the desk');
+  document.querySelector('.touch-hint').textContent=fitting?'Tap an object to explore':'Swipe to explore · Tap an object';
+  syncMobileViews();
+ });
+}
+fitDeskButton.addEventListener('click',()=>{setDeskFit(sceneViewport.dataset.fit!=='true');idxBtn.focus({preventScroll:true})});
+mobileFit.addEventListener('click',()=>setDeskFit(sceneViewport.dataset.fit!=='true'));
+zoneButtons.forEach(b=>b.addEventListener('click',()=>{
+ if(sceneViewport.dataset.fit==='true')setDeskFit(false);
+ closeIndex();requestAnimationFrame(()=>{
+  const limit=Math.max(0,sceneViewport.scrollWidth-sceneViewport.clientWidth);
+  sceneViewport.scrollTo({left:limit*Number(b.dataset.zone)/2,top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  syncMobileViews();
+ });
+}));
+mobileDock.querySelectorAll('[data-mobile-open]').forEach(b=>b.addEventListener('click',()=>{
+ const key=b.dataset.mobileOpen;closeIndex();if(key==='overview')openEditorial('overview',b);else openDrawer(key,b);
+}));
+let pendingMobileSync=false;
+function scheduleMobileSync(){if(pendingMobileSync)return;pendingMobileSync=true;requestAnimationFrame(()=>{pendingMobileSync=false;syncMobileViews()})}
+sceneViewport.addEventListener('scroll',scheduleMobileSync,{passive:true});
+new ResizeObserver(scheduleMobileSync).observe(sceneViewport);
+requestAnimationFrame(syncMobileViews);
+const editorial=document.createElement('dialog');editorial.id='studio-editorial';editorial.setAttribute('aria-labelledby','editorial-title');editorial.innerHTML='<div class="editorial-bar"><span>RAYMOND144 / STUDIO</span><button type="button" class="close" id="editorial-close" aria-label="Close">&times;</button></div><div id="editorial-body" class="editorial-body"></div>';document.body.append(editorial);
+const content=el('editorial-body');let editorialBack=null,editorialKey=null,internalTransition=false;
+function button(label,action,primary=false){return '<button type="button" class="editorial-btn'+(primary?' primary':'')+'" data-editorial-action="'+esc(action)+'">'+esc(label)+'</button>'}
+function link(label,url){return '<a class="editorial-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'}
+function workCard(p){return '<button type="button" class="work-card" data-editorial-action="project:'+p.slug+'"><img loading="lazy" decoding="async" src="'+pageURL(p.page)+'" alt="'+esc(p.title)+' portfolio page"><span class="work-info"><span class="work-tag">'+esc(p.place)+'</span><strong>'+esc(p.title)+'</strong><small>'+esc(p.role)+'</small></span></button>'}
+function workGrid(list=projects){return '<div class="work-grid">'+list.map(workCard).join('')+'</div>'}
+const career=[
+ ['Jul 2026 to present','Gensler','Technical Designer · Charlotte, NC'],
+ ['Apr 2025 to Jul 2026','Cox Architecture & Design','Architectural Designer · Charlotte, NC'],
+ ['May 2022 to Apr 2025','Cooper Carry / 505 Design','Architectural Designer · Charlotte, NC'],
+ ['Jun 2021 to Jan 2022','Beau Clowney Architects','Architectural Designer · Charleston, SC'],
+ ['Jan to Jun 2021','SGA | NarmourWright Design','Graduate Intern · Charleston, SC'],
+ ['2022','Clemson University','Master of Architecture'],
+ ['','College of Charleston','B.A. Historic Preservation & Community Planning']
+];
+function timeline(){return '<div class="career-list">'+career.map(([date,name,desc])=>'<div class="career-line"><span>'+esc(date||'Undergraduate')+'</span><div><strong>'+esc(name)+'</strong><small>'+esc(desc)+'</small></div></div>').join('')+'</div>'}
+const weekly=projects[Math.floor(Date.now()/604800000)%projects.length];
+function overview(){return '<div class="editorial-intro"><div><div class="editorial-kicker">Charlotte, North Carolina</div><h1 id="editorial-title">Raymond Gross</h1><p><strong>Technical Designer at Gensler.</strong> Architecture, visualization and technical delivery across retail, commercial, mixed-use and residential projects.</p><p>My work connects design intent with the technical and practical realities of construction, from early concepts to coordinated documentation and construction administration.</p><div class="editorial-actions">'+button('Selected work','selected',true)+link('Résumé PDF',documents.resume)+button('Contact','drawer:contact')+'</div></div><img class="editorial-portrait" src="'+headshotUrl+'" alt="Raymond Gross"></div><h2>Selected professional work</h2>'+workGrid(projects.slice(0,4))+'<div class="editorial-actions">'+button('View all selected work','selected')+button('Open professional portfolio','book:professional:1')+'</div><h2>Professional journey</h2>'+timeline()}
+function selected(){return '<div class="editorial-kicker">Architecture / selected work</div><h1 id="editorial-title">Ideas into architecture.</h1><p>A selection from Raymond’s original professional portfolio, with the project context, role and documented design development.</p><h2>Featured this week</h2>'+workGrid([weekly])+'<h2>Project collection</h2>'+workGrid(projects.filter(p=>p!==weekly))+'<div class="editorial-actions">'+button('Browse the complete professional portfolio','book:professional:1',true)+button('School portfolio','book:academic:1')+'</div>'}
+function project(p){return '<div class="editorial-actions">'+button('‹ Selected projects','selected')+'</div><div class="editorial-kicker">'+esc(p.place)+'</div><h1 id="editorial-title">'+esc(p.title)+'</h1><p><strong>My role:</strong> '+esc(p.role)+'</p><p>'+esc(p.desc)+'</p><div class="editorial-actions">'+button('Open original portfolio at this project','book:professional:'+p.page,true)+'</div><div class="project-stages">'+p.stages.map(([n,title,desc])=>'<section class="project-stage"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><button class="work-card" data-editorial-action="light:page:'+n+'" aria-label="Enlarge '+esc(title)+'"><img class="project-page" loading="lazy" style="margin:0;aspect-ratio:auto" src="'+pageURL(n)+'" alt="'+esc(p.title)+' portfolio page '+n+'"></button></section>').join('')+'</div><p class="status-note">Original 2025 portfolio excerpts. Project status and credits are described as documented in that portfolio.</p>'}
+function process(){return '<div class="editorial-kicker">Design development</div><h1 id="editorial-title">From idea to detail.</h1><p>See how the portfolio documents actual design decisions, from context and concept through drawings, visualization, and construction coordination.</p><div class="project-stages">'+projects.slice(0,4).map(p=>'<section class="project-stage"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="work-grid">'+p.stages.slice(0,2).map(([n,t])=>'<button class="work-card" data-editorial-action="light:page:'+n+'"><img loading="lazy" src="'+pageURL(n)+'" alt="'+esc(t)+'"><span class="work-info"><strong>'+esc(t)+'</strong></span></button>').join('')+'</div><div class="editorial-actions">'+button('Explore project','project:'+p.slug)+'</div></section>').join('')+'</div>'}
+function journal(){return '<div class="editorial-kicker">Creative exploration</div><h1 id="editorial-title">Studio journal.</h1><p>Sketches, studies, visualization and creative technology outside the formal project portfolio.</p><div class="work-grid"><button class="work-card" data-editorial-action="drawer:lab"><img loading="lazy" src="'+drawings[13].url+'" alt="Drawing from Raymond’s original collection"><span class="work-info"><strong>Drawing studies</strong><small>Explore the original drawing archive.</small></span></button><button class="work-card" data-editorial-action="drawer:visualization"><img loading="lazy" src="'+renders[0].url+'" alt="AI-assisted architectural visualization"><span class="work-info"><strong>Architectural visualization</strong><small>Renderings and clearly labeled AI-assisted experiments.</small></span></button></div><h2>Creative technology</h2><p>Exploring the intersection of AI, BIM, visualization and technical design, with an emphasis on how tools can support architectural decision-making.</p>'+button('Design process','process',true)}
+const makingOfImages=[
+ {url:new URL('/studio-original-sketch.webp',location.origin).href,title:'Original hand-drawn concept'},
+ {url:new URL('/studio-desk-version.webp',location.origin).href,title:'The first interactive desk'},
+ {url:new URL('/studio-room-concept.webp',location.origin).href,title:'The whole-room design reference'},
+ {url:new URL('/loft-day.webp',location.origin).href,title:'Current studio · daytime room plate'},
+ {url:new URL('/loft-night.webp',location.origin).href,title:'Current studio · nighttime room plate'},
+ {url:new URL('/loft-mobile-day.webp',location.origin).href,title:'Current studio · portrait room plate'}
+];
+function storyImage(i,kind=''){
+ const p=makingOfImages[i];return '<button class="story-image '+kind+'" type="button" data-editorial-action="light:making:'+i+'" aria-label="Enlarge '+esc(p.title)+'"><img loading="lazy" decoding="async" src="'+p.url+'" alt="'+esc(p.title)+'"><span>View full image</span></button>';
+}
+function makingOf(){
+ return '<article class="making-story"><div class="editorial-kicker">Behind the scenes / Raymond144</div><h1 id="editorial-title">From sketch to studio.</h1><p class="story-lead">I wanted to design a portfolio you could walk into, not simply scroll through. Like an architectural project, it began with a hand sketch and evolved through a series of studies, prototypes and refinements.</p><nav class="story-timeline" aria-label="Design evolution"><span>Sketch</span><span>Desk</span><span>Room</span><span>Studio</span></nav>'+
+ '<section class="story-chapter"><div class="story-stage-label">Concept · The original sketch</div><h2>01 / A desk as the interface.</h2><p>On graph paper, I sketched a top-down architectural desk: project papers that glow when hovered, renderings on a laptop, an avatar working, a lamp that turns on at night, and physical details that make the space feel lived in. I even noted the question of how to translate the idea to mobile.</p>'+storyImage(0,'sketch')+'<p class="story-caption">My original concept sketch, from the initial design discussion.</p></section>'+
+ '<section class="story-chapter"><div class="story-stage-label">Prototype · The living desk</div><h2>02 / Making objects clickable.</h2><p>The first photographic prototype translated the drawing into a warm, tactile desk. Books became the professional and school portfolios, the laptop showed renders, the clipboard opened my résumé, and the camera and music player revealed personal work. The day-to-night lighting and page-turn interactions made the interface feel tangible.</p>'+storyImage(1)+'<p class="story-caption">Earlier version of Inside the Studio, before expanding the desk into a room.</p></section>'+
+ '<section class="story-chapter"><div class="story-stage-label">Spatial study · A whole room</div><h2>03 / Expanding the workspace.</h2><p>I wanted the site to be more like a real creative studio, so the single desk became a historic warehouse interior with distinct architecture, art, photography and technology stations. The rug, plants, brick, timber and large windows established a warmer, more personal environment. An avatar became the guide connecting these different parts of my work.</p>'+storyImage(2)+'<p class="story-caption">Whole-room visual reference used to guide the new direction. The finished layout was refined to reflect my own interests and include Fitz and Murphy.</p></section>'+
+ '<section class="story-chapter"><div class="story-stage-label">Current iteration · A living studio</div><h2>04 / Bringing the studio to life.</h2><p>The current experience uses layered photographic imagery, responsive hotspots, animated screens, day and night lighting, reactive studio dogs and a walking avatar who visits each station. Rather than compress the landscape view on a phone, I designed a separate portrait layout with touch-friendly interactions. The site remains a portfolio first, with direct access to my résumé and work.</p>'+storyImage(3)+'<div class="story-variants">'+storyImage(4)+storyImage(5,'portrait')+'</div><p class="story-caption">The studio’s current day, night and mobile room plates. The live experience adds the avatar, interactive objects, lighting controls and content panels on top.</p></section>'+
+ '<section class="story-credit"><div class="editorial-kicker">Process &amp; collaboration</div><h2>Designed by me. Developed with AI.</h2><p>I established the concept, art direction, content and design feedback; AI-assisted image generation and coding helped turn those iterations into a functioning website. This is an ongoing experiment in architecture, storytelling and creative technology.</p><div class="editorial-actions">'+button('Return to the studio','close',true)+button('Explore AI & websites','tech')+'</div></section></article>';
+}
+
+
+function technology(){return '<div class="editorial-kicker">Creative technology</div><h1 id="editorial-title">AI, code &amp; digital tools.</h1><p>Exploring where computational tools and architectural practice meet.</p><div class="settings-card"><h3>Raymond144 / Inside the Studio</h3><p>This interactive portfolio is an experiment in web design, architectural storytelling and creative technology.</p>'+button('See how this site was made','making',true)+'</div><div class="settings-card"><h3>Architectural workflows</h3><p>At Cox Architecture &amp; Design, rebuilt the firm website and developed a custom project-intake and routing system with Google Sheets, Drive and automated workflows.</p>'+button('Experience & résumé','drawer:resume')+'</div><div class="settings-card"><h3>AI &amp; visualization</h3><p>Exploring how AI can support visualization, BIM and technical documentation. View original AI-assisted visual studies in the archive.</p>'+button('Visualization studies','drawer:visualization')+'</div>'}
+
+function photography(){return '<div class="editorial-kicker">Personal work / photography</div><h1 id="editorial-title">Through the lens.</h1><p>Photographs from Raymond’s existing archive. Select any print for a full-size view.</p><div class="photo-grid">'+photos.map((p,i)=>'<button class="photo-print" data-editorial-action="light:photo:'+i+'" aria-label="View photograph '+(i+1)+'"><img loading="lazy" decoding="async" src="'+p.url+'" alt="'+p.title+'"></button>').join('')+'</div>'}
+function personal(){return '<div class="editorial-intro"><div><div class="editorial-kicker">Behind the work</div><h1 id="editorial-title">Outside the studio.</h1><p>I’m an architectural designer interested in how architecture, art, technology and everyday experiences influence one another.</p><p>My education at Clemson University and College of Charleston shaped my interest in the relationship between design, communities and the built environment.</p><p>When I am away from the drafting table, I enjoy photography, creative music projects, sports, travel, and time with my dogs Fitz and Murphy.</p></div><img class="editorial-portrait" src="'+headshotUrl+'" alt="Raymond Gross"></div><div class="editorial-actions">'+button('Photography','photography',true)+button('OTHERSELF music','drawer:music')+button('Professional overview','overview')+'</div>'}
+let weatherPending=false,soundMode='off',volume=.24,weatherEnabled=false,weatherName='Local time lighting',weatherStatus='Weather is optional. The studio follows your local time by default.',weatherRequest=0,latitude=null;
+let ctx=null,noise=null,noiseGain=null;
+function setSeason(lat=null){let m=new Date().getMonth();if(lat!==null&&lat<0)m=(m+6)%12;root.dataset.season=m<=1||m===11?'winter':m<=4?'spring':m<=7?'summer':'autumn'}
+setSeason();
+function refreshAtmo(){const active=weatherEnabled||soundMode!=='off';atmos.dataset.enabled=String(active);el('atmos-label').textContent=weatherEnabled?weatherName:'Studio atmosphere';const s=el('weather-status');if(s)s.textContent=weatherStatus;const w=el('weather-on');if(w)w.disabled=weatherEnabled||weatherPending;const off=el('weather-off');if(off)off.disabled=!weatherEnabled&&!weatherPending}
+function weatherClass(c){if(c>=95)return ['storm','Storm'];if((c>=71&&c<=77)||(c>=85&&c<=86))return ['snow','Snow'];if((c>=51&&c<=67)||(c>=80&&c<=82))return ['rain','Rain'];if(c>=45&&c<=48)return ['fog','Fog'];if(c>=2&&c<=3)return ['cloudy','Overcast'];return ['clear','Clear skies']}
+function stopWeather(){weatherRequest++;weatherPending=false;weatherEnabled=false;latitude=null;delete root.dataset.weather;weatherName='Local time lighting';weatherStatus='Weather is off. Local-time lighting is active.';setSeason();refreshAtmo()}
+function requestWeather(){
+ if(!navigator.geolocation){weatherStatus='Location is not available in this browser. Local-time lighting remains active.';refreshAtmo();return}
+ const id=++weatherRequest;weatherPending=true;weatherStatus='Waiting for your permission…';refreshAtmo();
+ navigator.geolocation.getCurrentPosition(async pos=>{if(id!==weatherRequest)return;const lat=Math.round(pos.coords.latitude*10)/10,lon=Math.round(pos.coords.longitude*10)/10;weatherStatus='Checking local weather…';if(el('weather-status'))el('weather-status').textContent=weatherStatus;
+ try{const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),10000);let res;try{res=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=weather_code,cloud_cover&timezone=auto',{signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'})}finally{clearTimeout(timer)}if(!res.ok)throw new Error('weather');const data=await res.json();if(id!==weatherRequest)return;const code=Number(data.current?.weather_code);if(!Number.isFinite(code))throw new Error('weather');const [type,name]=weatherClass(code);latitude=lat;root.dataset.weather=type;weatherPending=false;weatherEnabled=true;weatherName=name;weatherStatus=name+' · Weather from Open-Meteo. Rounded coordinates are not saved by this site.';setSeason(lat);refreshAtmo()}catch{if(id!==weatherRequest)return;weatherPending=false;weatherStatus='Weather could not be loaded. Local-time lighting remains active.';refreshAtmo()}},()=>{if(id!==weatherRequest)return;weatherPending=false;weatherStatus='Location was not shared. Local-time lighting remains active.';refreshAtmo()},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})
+}
+// Quiet non-musical ambience is generated locally and only starts after a user click.
+function audioContext(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});return ctx}
+function noiseBuffer(c,length){const b=c.createBuffer(1,Math.round(c.sampleRate*length),c.sampleRate),data=b.getChannelData(0);let v=0;for(let i=0;i<data.length;i++){v=(v+.026*(Math.random()*2-1))/1.026;data[i]=v*3.5}return b}
+function stopNoise(){try{noise?.stop()}catch{}noise=null;noiseGain=null}
+function playAmbience(mode){soundMode=mode;stopNoise();if(mode!=='off'&&mode!=='paper'){try{const c=audioContext();noise=c.createBufferSource();noise.buffer=noiseBuffer(c,5);noise.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=mode==='rain'?1450:280;noiseGain=c.createGain();noiseGain.gain.value=volume*(mode==='rain'?.32:.15);noise.connect(f).connect(noiseGain).connect(c.destination);noise.start()}catch{soundMode='off'}}refreshAtmo()}
+window.studioPageSound=()=>{if(soundMode==='off')return;try{const c=audioContext(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=noiseBuffer(c,.28);f.type='bandpass';f.frequency.value=1600;f.Q.value=.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume*.32,t+.045);g.gain.exponentialRampToValueAtTime(.001,t+.26);s.connect(f).connect(g).connect(c.destination);s.start()}catch{}};
+function atmosphere(){return '<div class="editorial-kicker">Studio controls</div><h1 id="editorial-title">Set the atmosphere.</h1><p>Choose how the studio feels. Lighting follows your device’s time unless you choose a lighting mode below.</p><div class="settings-card"><h3>Local weather</h3><p>Optional. If you grant location access, only coordinates rounded to about 11 km are sent to Open-Meteo for local conditions. This site does not store your location.</p><div class="editorial-actions"><button class="editorial-btn primary" type="button" id="weather-on" '+((weatherEnabled||weatherPending)?'disabled':'')+'>Use my weather</button><button class="editorial-btn" type="button" id="weather-off" '+((!weatherEnabled&&!weatherPending)?'disabled':'')+'>Turn weather off</button></div><p id="weather-status" class="status-note" aria-live="polite">'+esc(weatherStatus)+'</p><p class="status-note"><a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Weather data: Open-Meteo</a></p></div><div class="settings-card"><h3>Ambient sound</h3><p>Quiet non-musical ambience and paper-turn sounds, generated on your device. Nothing plays automatically.</p><label>Sound <select id="sound-mode" class="editorial-btn"><option value="off">Off</option><option value="rain">Soft rain and page turns</option><option value="room">Quiet room and page turns</option><option value="paper">Page turns only</option></select></label><p></p><label>Volume <input type="range" min="0" max="100" value="'+Math.round(volume*100)+'" id="sound-volume" aria-label="Ambient volume"></label></div><div class="settings-card"><h3>Lighting</h3><div class="editorial-actions">'+button('Automatic lighting','auto-light')+button('Day','day-light')+button('Night','night-light')+'</div></div>'}
+function wireAtmosphere(){el('weather-on').onclick=requestWeather;el('weather-off').onclick=stopWeather;el('sound-mode').value=soundMode;el('sound-mode').onchange=e=>playAmbience(e.target.value);el('sound-volume').oninput=e=>{volume=Number(e.target.value)/100;if(noiseGain)noiseGain.gain.value=volume*(soundMode==='rain'?.32:.15)}}
+function openEditorial(key,from){if(!editorial.open)editorialBack=from||document.activeElement;editorialKey=key;let html=key==='overview'?overview():key==='selected'?selected():key==='process'?process():key==='photography'?photography():key==='journal'?journal():key==='tech'?technology():key==='making'?makingOf():key==='personal'?personal():key==='ravens'?'<div class="editorial-kicker">A little personal detail</div><h1 id="editorial-title">Go Ravens.</h1><p>A small nod to my love of football and the Baltimore Ravens.</p>'+button('Back to the studio','close'):key==='atmosphere'?atmosphere():key.startsWith('project:')?project(projects.find(p=>p.slug===key.slice(8))||projects[0]):overview();content.innerHTML=html;if(!editorial.open)editorial.showModal();editorial.scrollTop=0;if(key==='atmosphere')wireAtmosphere();el('editorial-close').focus({preventScroll:true});if(key.startsWith('project:'))history.replaceState(null,'',location.pathname+location.search+'#'+key.slice(8));else if(['overview','selected','process','photography','journal','tech','making'].includes(key))history.replaceState(null,'',location.pathname+location.search+'#'+key)}
+window.openStudioEditorial=openEditorial;
+function closeEditorial(){if(editorial.open)editorial.close()}
+el('editorial-close').onclick=closeEditorial;editorial.addEventListener('click',e=>{if(e.target===editorial)closeEditorial()});editorial.addEventListener('close',()=>{if(internalTransition){internalTransition=false;return}if(location.hash)history.replaceState(null,'',location.pathname+location.search);editorialBack?.focus()});
+function transitionFromEditorial(fn){const original=editorialBack;internalTransition=true;editorial.close();fn(original)}
+editorial.addEventListener('click',e=>{const b=e.target.closest('[data-editorial-action]');if(!b)return;const a=b.dataset.editorialAction;if(a==='close')closeEditorial();else if(a.startsWith('book:')){const [,k,p]=a.split(':');transitionFromEditorial(from=>window.openPortfolioBook(k,from,Number(p)))}else if(a.startsWith('drawer:'))transitionFromEditorial(from=>openDrawer(a.slice(7),from));else if(a.startsWith('light:')){const [,type,n]=a.split(':');showLight(type,Number(n),b)}else if(a.endsWith('-light')){if(a==='auto-light')restoreAuto();else{lightingOverride=a==='day-light'?'day':'night';updateLighting()}closeEditorial()}else openEditorial(a,b)});
+const light=document.createElement('dialog');light.className='lightbox-dialog';light.setAttribute('aria-label','Full-size image');light.innerHTML='<div class="lightbox-shell"><div class="lightbox-tools"><span id="light-title"></span><button id="light-close" type="button" aria-label="Close image">Close ×</button></div><img id="light-image" alt=""><div class="lightbox-tools"><button id="light-prev" type="button">‹ Previous</button><span id="light-count"></span><button id="light-next" type="button">Next ›</button></div></div>';document.body.append(light);let lightType,lightIndex,lightBack;
+function renderLight(){let list=lightType==='photo'?photos:lightType==='drawing'?drawings:lightType==='render'?renders:lightType==='making'?makingOfImages:Array.from({length:21},(_,i)=>({url:pageURL(i+1),title:'Professional portfolio · page '+(i+1)}));if(lightType==='page')lightIndex=Math.min(20,Math.max(0,lightIndex));else lightIndex=(lightIndex+list.length)%list.length;const p=list[lightIndex],img=el('light-image');img.src=p.url;img.alt=p.title;el('light-title').textContent=p.title;el('light-count').textContent=(lightIndex+1)+' / '+list.length;el('light-prev').disabled=lightType==='page'&&lightIndex===0;el('light-next').disabled=lightType==='page'&&lightIndex===20}
+function showLight(type,index,from){lightType=type;lightIndex=type==='page'?index-1:index;lightBack=from;renderLight();light.showModal();el('light-close').focus()}
+el('light-close').onclick=()=>light.close();el('light-prev').onclick=()=>{lightIndex--;renderLight()};el('light-next').onclick=()=>{lightIndex++;renderLight()};light.addEventListener('close',()=>lightBack?.focus());light.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!el('light-next').disabled){e.preventDefault();lightIndex++;renderLight()}if(e.key==='ArrowLeft'&&!el('light-prev').disabled){e.preventDefault();lightIndex--;renderLight()}});
+function prop(className,label,imgSrc,action,extra=''){const b=document.createElement('button');b.type='button';b.className='studio-prop '+className;b.setAttribute('aria-label',label);if(imgSrc){const im=document.createElement('img');im.src=imgSrc;im.alt='';im.decoding='async';im.loading='lazy';b.append(im)}if(extra)b.append(document.createTextNode(extra));const l=document.createElement('span');l.className='prop-label';l.textContent=label.toUpperCase();b.append(l);b.onclick=()=>openEditorial(action,b);stage.append(b);return b}
+prop('ravens-prop','Baltimore Ravens',null,'ravens','RAVENS');
+// Separate real day and night photographic plates, with an independently
+// projected contact/cast shadow so the camera sits on the desk.
+const cameraProp=prop('camera-prop','Photography','studio-camera.webp','photography');
+const cameraDay=cameraProp.querySelector('img');
+cameraDay.className='camera-day';
+cameraDay.addEventListener('error',()=>cameraProp.remove());
+const cameraShadow=document.createElement('img');
+cameraShadow.src='studio-camera.webp';cameraShadow.className='camera-cast-shadow';cameraShadow.alt='';cameraShadow.setAttribute('aria-hidden','true');
+cameraProp.insertBefore(cameraShadow,cameraDay);
+const cameraNight=document.createElement('img');
+cameraNight.className='camera-night';cameraNight.alt='';cameraNight.setAttribute('aria-hidden','true');cameraNight.decoding='async';
+cameraNight.onload=()=>{cameraProp.dataset.nightReady='true'};
+cameraNight.onerror=()=>{cameraNight.remove()};
+cameraNight.src='studio-camera-night.webp';
+cameraProp.insertBefore(cameraNight,cameraProp.querySelector('.prop-label'));
+const initialHash=decodeURIComponent(location.hash.slice(1));if(projects.some(p=>p.slug===initialHash))openEditorial('project:'+initialHash,quick);else if(['overview','selected','process','photography','journal','tech','making'].includes(initialHash))openEditorial(initialHash,quick);
+// Route the individual desk objects to the richer material without removing the original archives.
+const originalOpen=window.openDrawer;
+window.openDrawer=function(key,from){if(key==='process')return openEditorial('process',from);if(key==='about')return openEditorial('personal',from);originalOpen(key,from);if(key==='visualization'||key==='lab'){const gal=document.getElementById('gallery-img');if(gal){gal.style.cursor='zoom-in';gal.tabIndex=0;gal.setAttribute('role','button');gal.setAttribute('aria-label','Enlarge gallery image');const zoom=()=>showLight(key==='visualization'?'render':'drawing',galleryPosition,gal);gal.onclick=zoom;gal.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};if(key==='visualization'){const c=el('drawer-content'),f=document.createElement('div');f.className='editorial-actions';f.innerHTML=button('Featured professional project: '+weekly.title,'featured');f.onclick=e=>{if(e.target.closest('button')){dialog.close();openEditorial('project:'+weekly.slug,from)}};c.insertBefore(f,c.querySelector('.entries'))}}}};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const q=(s)=>document.querySelector(s),root=document.documentElement;let guideTimer=0;
+const viewQuery=new URLSearchParams(location.search).get('view'),mobileMedia=matchMedia('(max-width: 850px) and (orientation: portrait)');
+const portraitLayout=viewQuery==='mobile'||(viewQuery!=='desktop'&&mobileMedia.matches);
+const artWidth=portraitLayout?941:1672,artHeight=portraitLayout?1672:941;
+root.dataset.studioLayout=portraitLayout?'portrait':'landscape';if(viewQuery==='mobile')root.dataset.previewPhone='true';
+if(!viewQuery)mobileMedia.addEventListener('change',()=>location.reload());
+
+const scene=document.createElement('section');
+scene.id='loft-experience';scene.dataset.layout=portraitLayout?'portrait':'landscape';scene.setAttribute('aria-label','Explore Raymond’s photoreal warehouse studio');
+scene.innerHTML=`<header class="loft-header">
+ <button type="button" class="loft-menu-toggle" id="loft-menu-toggle" aria-label="Explore studio menu" aria-expanded="false" aria-controls="loft-menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Explore</span></button>
+ <div class="loft-identity"><strong>Raymond Gross</strong><span>Inside the studio · Technical Designer</span></div>
+ <nav aria-label="Direct access"><button type="button" class="loft-quick" data-loft-direct="overview">At a glance</button><button type="button" data-loft-direct="resume">Résumé</button><button type="button" data-loft-direct="atmosphere" aria-label="Studio atmosphere">Atmosphere</button></nav>
+ </header>
+ <div class="loft-menu" id="loft-menu" hidden><div class="loft-menu-header"><span>Explore the studio</span><button type="button" id="loft-menu-close" aria-label="Close menu">×</button></div><p id="loft-discover-progress" class="loft-discover-progress" aria-live="polite">Start exploring at any station.</p><div class="loft-list" id="loft-menu-items"></div><button type="button" id="loft-replay-welcome" class="loft-replay-welcome">Show the welcome again</button></div>
+ <div class="loft-viewport" id="loft-viewport" tabindex="0" aria-label="Interactive warehouse studio. Select an object or open the studio menu to explore.">
+ <div class="loft-stage" id="loft-stage"><div class="loft-painted" id="loft-painted"><img id="loft-background" alt="Historic brick warehouse studio with sunlit wood floors, mullioned windows, architecture and portfolio desks, an artist’s easel, photography tools, a creative technology station, and Fitz and Murphy resting in their lounge corner" draggable="false"><img id="loft-night-background" alt="" aria-hidden="true" draggable="false"><div id="loft-highlight-layers" aria-hidden="true"></div></div><div id="loft-live-screens" aria-hidden="true"></div><div class="loft-night-wash" aria-hidden="true"></div><div id="loft-window-effects" aria-hidden="true"></div><div class="loft-light-pools" aria-hidden="true"></div><div class="loft-path" id="loft-path" aria-hidden="true"><svg viewBox="0 0 1000 562.5" preserveAspectRatio="none"><path d="" id="loft-route" fill="none"/></svg><span id="loft-destination"></span></div><div id="loft-avatar" class="loft-avatar" aria-hidden="true"><canvas id="loft-cast-shadow" width="380" height="450" aria-hidden="true"></canvas><div class="loft-avatar-shadow"></div><img id="loft-person" alt="" draggable="false"><canvas id="loft-character" width="380" height="450" aria-hidden="true"></canvas></div><div id="loft-hotspots" aria-label="Interactive objects"></div><div id="loft-focus-outline" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div><div id="loft-pins" aria-label="Explore studio stations"></div><div id="loft-labels" aria-hidden="true"></div><div id="loft-load-screen" class="loft-load-screen" aria-live="polite"><span class="loft-loader-dot"></span><span>Opening the studio…</span></div><div id="loft-pet-chat" class="loft-pet-chat" role="region" aria-label="Meet the studio dogs" hidden><div class="welcome-name" id="loft-pet-name"></div><p id="loft-pet-copy"></p><button id="loft-pet-close" type="button">Back to exploring</button></div><div id="loft-welcome" class="loft-welcome" role="region" aria-label="Welcome to the studio" hidden><div class="welcome-name">RAYMOND <span>●</span></div><p>Hey, I’m Raymond! Welcome to my studio. <span id="loft-invite">Click anything around the room</span> to discover my work.</p><button type="button" id="loft-start">Let’s explore</button></div></div>
+ </div>
+ <footer class="loft-footer"><div class="loft-now"><span class="loft-dot"></span><span id="loft-status">Welcome to the studio.</span></div><div class="loft-instructions">Hover over an object to explore · Select it to enter</div><div class="loft-controls"><span id="loft-time"></span><button type="button" id="loft-skip" hidden>Open now</button><button type="button" id="loft-room-index" aria-label="Explore all stations" aria-expanded="false" aria-controls="loft-menu"><span>Explore stations</span> <span aria-hidden="true">⌃</span></button><button type="button" id="loft-zoom" aria-pressed="false">Zoom in</button><button type="button" id="loft-pause" aria-pressed="false">Pause avatar</button></div></footer>
+ <div class="loft-mobile-list"><span>Explore by station</span><div class="loft-list" id="loft-mobile-items"></div></div>`;
+const old=q('#scene-viewport');old.after(scene);old.setAttribute('aria-hidden','true');old.inert=true;
+q('.scene-chrome').setAttribute('aria-hidden','true');q('.scene-chrome').inert=true;
+q('#return').textContent='Return to the studio';for(const id of ['#editorial-close','#close','#folio-close']){const btn=q(id);if(btn){btn.textContent='Studio ×';btn.setAttribute('aria-label','Back to studio');btn.title='Back to studio'}}
+const background=q('#loft-background'),person=q('#loft-person'),stage=q('#loft-stage'),viewport=q('#loft-viewport'),avatar=q('#loft-avatar'),status=q('#loft-status'),pause=q('#loft-pause');
+const localAsset=name=>new URL('/'+name,location.origin).href;
+const wallSwitch=document.createElement('button');wallSwitch.type='button';wallSwitch.className='loft-wall-switch';wallSwitch.id='loft-wall-switch';wallSwitch.setAttribute('aria-label','Wall light switch — switch to night mode');wallSwitch.setAttribute('aria-pressed','false');wallSwitch.innerHTML='<span class="wall-switch-label" aria-hidden="true">Light switch</span>';stage.append(wallSwitch);
+wallSwitch.onclick=()=>{hideGuides();dismissWelcome();dismissPetChat();lightingOverride=currentNightMix>.5?'day':'night';updateLighting();time()};
+
+
+stage.dataset.layout=portraitLayout?'portrait':'landscape';stage.dataset.ready='loading';background.src=localAsset(portraitLayout?'loft-mobile-day.webp':'loft-day.webp');const night=q('#loft-night-background');night.src=localAsset(portraitLayout?'loft-mobile-night.webp':'loft-night.webp');person.hidden=true;background.decode().then(()=>stage.dataset.ready='true').catch(()=>stage.dataset.ready='true');setTimeout(()=>stage.dataset.ready='true',7500);
+stage.style.setProperty('--loft-image','url("'+background.src+'")');stage.style.setProperty('--loft-night-image','url("'+night.src+'")');
+// Percent coordinates refer to the actual art plate, never to the screen.
+const desktopStations=[
+ {id:'professional',label:'Professional portfolio',action:'professional',points:[[34.1,25.2],[37.1,24.4],[37.8,30.6],[34.5,31.4]],at:[36.3,32.7],walk:[36.4,45.8],working:'Turning the professional portfolio pages'},
+ {id:'academic',label:'School portfolio',action:'academic',points:[[27.8,29.2],[32.7,26.5],[34.3,31.2],[30.6,35.2]],at:[30.6,36.3],walk:[33.5,46.7],working:'Revisiting the school portfolio'},
+ {id:'render',label:'Architectural renders',action:'visualization',points:[[45.4,16.0],[54.5,15.5],[54.3,22.5],[52,24.8],[47.2,25.1],[45.6,22.3]],at:[50,25.6],walk:[49.8,45.3],working:'Reviewing architectural renderings'},
+ {id:'resume',label:'Experience & résumé',action:'resume',points:[[55.0,20.3],[56.2,19.2],[60.0,21.6],[58.4,28.8],[54.5,27.0]],at:[57.5,29.0],walk:[56.5,45.7],working:'Reviewing the résumé and project notes'},
+ {id:'process',label:'Design sketches',action:'process',points:[[41.4,27.4],[45.7,25.8],[52.7,25.7],[53.0,31.8],[46.5,32.4],[42,31.9]],at:[47.7,33.2],walk:[45,44.5],working:'Sketching architectural details'},
+ {id:'art',label:'Artwork & drawings',action:'lab',points:[[8.8,37],[13.5,38.3],[18.1,42.3],[21.1,47.5],[26,54],[24.8,63.9],[20.5,64.5],[14.4,54.8],[11.6,48.6]],at:[22.4,65.8],walk:[27.3,61.7],working:'Working on a drawing at the easel'},
+ {id:'photo',label:'Photography',action:'photography',points:[[6.8,79],[8.5,69],[12.1,61.7],[20.8,62.0],[20.9,69.1],[18.3,87.5],[8.1,87.7]],at:[14.8,88.6],walk:[25.1,82.5],working:'Sorting camera equipment and photographs'},
+ {id:'code',label:'AI & websites',action:'tech',points:[[81.8,39.6],[86.2,38.4],[91,51.4],[87.3,56.8],[82.5,60.7],[79.7,58.2],[79.3,49.8]],at:[86.8,48.3],walk:[76.2,69.3],working:'Exploring AI, code and web design'},
+ {id:'music',label:'OTHERSELF music',action:'music',points:[[87.4,56.1],[90.8,52.8],[92.3,64.1],[89.5,68.9],[86.9,65.8]],at:[90,69.3],walk:[77.7,76.6],working:'Producing an OTHERSELF track on the computer'},
+ {id:'fitz',label:'Fitz',action:'about',points:[[71.2,16.5],[74.1,13.2],[76.1,13.2],[79.7,20.0],[79.4,27.9],[73.5,27.9],[70.8,24.0]],at:[75.2,28.9],walk:[65.0,40.5],working:'Checking in on Fitz'},
+ {id:'murphy',label:'Murphy',action:'about',points:[[66.9,32.7],[68.2,29.0],[71.1,29.0],[73.4,36.5],[73.1,40.2],[68.6,40.7],[66.4,37.5]],at:[69.8,41.6],walk:[64.8,43.9],working:'Checking in on Murphy'},
+ {id:'making',label:'Making of this site',action:'making',points:[[73.5,85.1],[77.2,84.7],[80.6,90.5],[76.7,93.4],[73.2,90.3]],at:[76.7,83.8],walk:[67,86.5],working:'Opening the studio design journal'},
+ {id:'contact',label:'Contact',action:'contact',points:[[63.5,23.2],[65,23.4],[65,25.8],[63.6,25.7]],at:[65,27],walk:[61,55],working:'Checking messages'}
+];
+const mobileLocations={
+ professional:{points:[[24.7,30.5],[30.7,29.7],[32.9,34.2],[26.6,35.1]],at:[34,29.4],walk:[36,42],pin:[32,35.5]},
+ academic:{points:[[13.3,33.4],[21.7,31.9],[26.3,34.9],[16.9,38.1]],at:[17,39.5],walk:[31,43.8],pin:[17,39.1]},
+ render:{points:[[45.7,22.6],[63.3,22.5],[63,27.7],[56,28.5],[46,27.2]],at:[54,21.5],walk:[54,39.5],pin:[53,21.5]},
+ resume:{points:[[64.0,25.1],[67.5,24.8],[74.2,26.5],[69.3,31.2],[63.6,29.4]],at:[69,31.6],walk:[66,40],pin:[69,31.6]},
+ process:{points:[[38,29.5],[46,28.6],[60.1,28.8],[59.5,33.5],[39,33.6]],at:[50,34.4],walk:[45,40.2],pin:[49,34.4]},
+ art:{points:[[2.2,46.7],[12.1,45.5],[21.2,48.1],[27.2,54.2],[26.7,58.6],[14.7,58.2],[7.3,55.2]],at:[16,59.5],walk:[33,57.8],pin:[17,59]},
+ photo:{points:[[10.6,61.4],[26.9,61.3],[29.1,68.6],[27.0,78],[11.2,77.4],[9.7,70.3]],at:[19,79],walk:[32,76.8],pin:[19,79]},
+ code:{points:[[82.9,44.1],[89.6,43.7],[95.0,51.2],[89.6,54.1],[82.9,50.9],[81.7,48.2]],at:[82,43.2],walk:[66.4,54.7],pin:[79.3,43.1]},
+ music:{points:[[87.7,52.9],[93.9,51.9],[94.5,60.6],[88.1,61.9]],at:[83,62.4],walk:[68.7,66.2],pin:[82,62.3]},
+ fitz:{points:[[72,80.2],[80.1,79.1],[87.4,81.1],[88.4,87.8],[82.2,89.4],[71.5,86.7]],at:[83,90.7],walk:[61,86.2],pin:[83,93.5]},
+ murphy:{points:[[56.2,73.5],[64.3,72.8],[70,75.5],[69.6,79.4],[59.2,80.8],[55.4,77.7]],at:[64,82],walk:[52,77.4],pin:[64,83.5]},
+ making:{points:[[86,74.4],[89.3,73.5],[92.8,76.7],[89.5,78.9]],at:[86,73],walk:[70.8,72.6],pin:[85,72.4]},
+ contact:{points:[[86,74],[89,74],[90,78],[86,79]],at:[86,79],walk:[60,80],pin:[86,79]}
+};
+const shortLabels={professional:'Work',academic:'School',render:'Renders',resume:'Résumé',process:'Sketches',art:'Artwork',photo:'Photography',code:'AI & web',music:'Music',making:'Site story',fitz:'Fitz',murphy:'Murphy'};
+const primaryPins=new Set(['professional','academic','render','resume','process','art','photo','code','music','making','fitz','murphy']);
+const stations=desktopStations.map(o=>portraitLayout?{...o,...(mobileLocations[o.id]||{})}:o);
+const labelLayer=q('#loft-labels'),hitLayer=q('#loft-hotspots'),highLayer=q('#loft-highlight-layers'),menu=q('#loft-menu'),menuToggle=q('#loft-menu-toggle');
+const outlineSVG=q('#loft-focus-outline svg'),pins=q('#loft-pins'),indexBtn=q('#loft-room-index');
+const petLayers=new Map();
+for(const id of ['fitz','murphy']){
+ const l=document.createElement('div');l.className='loft-pet-pose';l.dataset.pet=id;
+ l.style.setProperty('--pet-day','url("'+localAsset(portraitLayout?(id==='fitz'?'loft-mobile-fitz-day.webp':'loft-mobile-pets-day.webp'):'loft-pets-day.webp')+'")');
+ l.style.setProperty('--pet-night','url("'+localAsset(portraitLayout?(id==='fitz'?'loft-mobile-fitz-night.webp':'loft-mobile-pets-night.webp'):'loft-pets-night.webp')+'")');
+ q('#loft-painted').append(l);petLayers.set(id,l);
+}
+function posePet(id,on){const l=petLayers.get(id);if(l)l.classList.toggle('alert',on)}
+const workAreas=new Set(['professional','academic','render','resume','process','art','photo','code','music','making']);
+let visited=new Set();try{const saved=JSON.parse(sessionStorage.getItem('raymond144-areas-v1')||'[]');if(Array.isArray(saved))visited=new Set(saved.filter(x=>workAreas.has(x)))}catch{}
+function syncVisited(){
+ const progress=q('#loft-discover-progress');const n=visited.size;
+ progress.textContent=n===0?'Pick any object to start exploring.':n===workAreas.size?'You’ve explored every work area!':n+' of '+workAreas.size+' work areas explored.';
+ scene.querySelectorAll('[data-shortcut]').forEach(el=>{const v=visited.has(el.dataset.shortcut);el.classList.toggle('seen',v)});
+ for(const o of stations)if(o.pinEl)o.pinEl.classList.toggle('seen',visited.has(o.id));
+}
+function visitMark(key){if(!workAreas.has(key)||visited.has(key))return;visited.add(key);try{sessionStorage.setItem('raymond144-areas-v1',JSON.stringify([...visited]))}catch{}syncVisited()}
+function closeMenu(){menu.hidden=true;menuToggle.setAttribute('aria-expanded','false');indexBtn.setAttribute('aria-expanded','false')}
+function toggleMenu(){const on=menu.hidden;menu.hidden=!on;menuToggle.setAttribute('aria-expanded',String(on));indexBtn.setAttribute('aria-expanded',String(on))}
+menuToggle.onclick=toggleMenu;indexBtn.onclick=toggleMenu;
+q('#loft-menu-close').onclick=()=>{closeMenu();menuToggle.focus()};
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!menuToggle.contains(e.target)&&!indexBtn.contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();menuToggle.focus()}else if(e.key==='Escape'){for(const o of stations)if(o!==activeStation)setHighlight(o,false)}});
+const screenActive=new Set(),highlighted=new Set();let idleWorkStation=null,currentHeading=null;
+function syncScreens(){stage.dataset.archScreen=String(screenActive.has('render')||screenActive.has('process')||screenActive.has('resume')||['render','process','resume'].includes(idleWorkStation));stage.dataset.codeScreen=String(screenActive.has('code')||screenActive.has('music')||['code','music'].includes(idleWorkStation));}
+function setHighlight(o,v){
+ if(petLayers.has(o.id)){posePet(o.id,v||o.id===chatPetId);return;}
+ o.highlight.classList.toggle('active',v);o.tag.classList.toggle('active',v);o.outline.classList.toggle('active',v);o.pinEl?.classList.toggle('active',v);
+ if(v){screenActive.add(o.id);highlighted.add(o.id)}else{screenActive.delete(o.id);highlighted.delete(o.id)}
+ stage.dataset.discovery=highlighted.size?'active':'idle';syncScreens();
+}
+function enterHighlight(o){clearTimeout(o.leaveTimer);setHighlight(o,true)}
+function leaveHighlight(o){clearTimeout(o.leaveTimer);o.leaveTimer=setTimeout(()=>{if(activeStation!==o&&!o.hold)setHighlight(o,false)},115)}
+function actionFor(o,from){hideGuides();dismissPetChat();if(o.id==='contact'){dismissWelcome();direct(o.action,from)}else visit(o,from)}
+for(const o of stations){
+ const points=o.points.map(([x,y])=>x+'% '+y+'%').join(',');
+ const highlight=document.createElement('div');highlight.className='loft-highlight';highlight.dataset.station=o.id;highlight.style.clipPath='polygon('+points+')';highlight.style.transformOrigin=o.at[0]+'% '+o.at[1]+'%';highLayer.append(highlight);o.highlight=highlight;
+ const outline=document.createElementNS('http://www.w3.org/2000/svg','polygon');outline.setAttribute('points',o.points.map(p=>p.join(',')).join(' '));outline.setAttribute('class','loft-object-outline');outline.setAttribute('vector-effect','non-scaling-stroke');if(!petLayers.has(o.id))outlineSVG.append(outline);o.outline=outline;
+ const b=document.createElement('button');b.type='button';b.className='loft-hotspot';b.dataset.station=o.id;b.style.clipPath='polygon('+points+')';b.setAttribute('aria-label',o.label);hitLayer.append(b);
+ const l=document.createElement('div');l.className='loft-tag';l.style.left=o.at[0]+'%';l.style.top=o.at[1]+'%';l.innerHTML='<strong></strong><small> Open</small>';l.querySelector('strong').textContent=o.label;labelLayer.append(l);o.tag=l;
+ b.addEventListener('pointerenter',()=>enterHighlight(o));b.addEventListener('pointerleave',()=>leaveHighlight(o));b.addEventListener('focus',()=>enterHighlight(o));b.addEventListener('blur',()=>leaveHighlight(o));b.onclick=()=>actionFor(o,b);if(o.id==='contact'){b.hidden=true;l.hidden=true;}
+ l.addEventListener('pointerenter',()=>enterHighlight(o));l.addEventListener('pointerleave',()=>leaveHighlight(o));l.onclick=()=>actionFor(o,b);
+ if(primaryPins.has(o.id)){
+  const pin=document.createElement('button');pin.type='button';pin.className='loft-pin';pin.setAttribute('aria-label','Explore '+o.label);pin.dataset.station=o.id;pin.innerHTML='<i></i><span></span>';pin.querySelector('span').textContent=shortLabels[o.id]||o.label;
+  const desktopPins={professional:[36.3,28.0],academic:[31.1,31.4],render:[50,19.2],resume:[57.4,28.8],process:[47.5,34.6],art:[16.4,49.8],photo:[15.4,66.4],code:[87,47.9],music:[90,61.2],making:[76.5,87.7],fitz:[76.3,31.4],murphy:[69.8,44.1]};const pos=portraitLayout?(o.pin||o.at):(desktopPins[o.id]||o.at);
+  pin.style.left=pos[0]+'%';pin.style.top=pos[1]+'%';pins.append(pin);o.pinEl=pin;
+  pin.onpointerenter=()=>enterHighlight(o);pin.onpointerleave=()=>leaveHighlight(o);pin.onfocus=()=>enterHighlight(o);pin.onblur=()=>leaveHighlight(o);pin.onclick=()=>actionFor(o,pin);
+ }
+ for(const name of ['#loft-menu-items','#loft-mobile-items']){const li=document.createElement('button');li.type='button';li.textContent=o.label;li.dataset.shortcut=o.id;li.onclick=()=>{closeMenu();actionFor(o,li.closest('#loft-menu')?menuToggle:li)};q(name).append(li)}
+}
+// About / quick links in the menu, without additional hotspots in the room.
+const aboutButton=document.createElement('button');aboutButton.type='button';aboutButton.dataset.shortcut='about';aboutButton.textContent='About Raymond';aboutButton.onclick=()=>{closeMenu();dismissWelcome();dismissPetChat();direct('about',menuToggle)};q('#loft-menu-items').append(aboutButton);const menuItems=q('#loft-menu-items'),menuButtons=[...menuItems.querySelectorAll('button')];for(const [heading,ids] of [['Professional work',['resume','professional','academic','render','process']],['Creative studio',['art','photo','code','music','making']],['Around the studio',['fitz','murphy','about','contact']]]){const label=document.createElement('div');label.className='loft-menu-group';label.textContent=heading;menuItems.append(label);for(const k of ids){const b=menuButtons.find(x=>x.dataset.shortcut===k);if(b)menuItems.append(b)}}
+const switchMenu=document.createElement('button');switchMenu.type='button';switchMenu.textContent='Toggle room lighting';switchMenu.onclick=()=>{closeMenu();wallSwitch.click();wallSwitch.focus()};menuItems.append(switchMenu);
+const guidesButton=document.createElement('button');guidesButton.type='button';guidesButton.textContent='Show station labels';guidesButton.onclick=()=>{closeMenu();showGuides()};menuItems.append(guidesButton);
+q('#loft-replay-welcome').onclick=()=>{closeMenu();replayWelcome();showGuides()};
+syncVisited();
+// Glass panes are separately clipped so optional local rain and overcast affect the exterior, not the room.
+const windows=portraitLayout?[[[14.9,0],[43.7,0],[45.4,16.3],[22.6,16.6]],[[61.4,0],[84.0,0],[75.1,16.6],[58.7,16.6]]]:[[[21.1,0],[34.2,0],[36.0,10.7],[24.3,11.2]],[[43.6,0],[56.1,0],[56.3,11.1],[43.7,11.5]],[[65.7,0],[78.4,0],[76.1,11.4],[64.6,11.1]]];
+for(const poly of windows){const w=document.createElement('div');w.className='loft-glass';w.style.clipPath='polygon('+poly.map(([x,y])=>x+'% '+y+'%').join(',')+')';q('#loft-window-effects').append(w)}
+for(const [x,y,w,h] of [[40,40,22,22],[54,30,25,24],[82,53,25,30],[21,52,22,26],[79,82,27,28]]){const p=document.createElement('span');p.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;q('.loft-light-pools').append(p)}
+
+// Perspective-mapped rug and live computer screen content. This projective transform
+// maps the four raster plane corners onto the painting, and recomputes on resize.
+const planes=[];
+function addPlane(el,points,w,h){el.style.width=w+'px';el.style.height=h+'px';planes.push({el,points,w,h});return el}
+function projectPlane({el,points,w,h}){
+ const sw=stage.clientWidth,sh=stage.clientHeight;if(!sw||!sh)return;
+ const [p0,p1,p2,p3]=points.map(([x,y])=>[x*sw/artWidth,y*sh/artHeight]);
+ const [x0,y0]=p0,[x1,y1]=p1,[x2,y2]=p2,[x3,y3]=p3;
+ const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+ const den=dx1*dy2-dx2*dy1;const g=den?(dx3*dy2-dx2*dy3)/den:0,j=den?(dx1*dy3-dx3*dy1)/den:0;
+ const a=x1-x0+g*x1,b=x3-x0+j*x3,d=y1-y0+g*y1,e=y3-y0+j*y3;
+ el.style.transform='matrix3d('+[a/w,d/w,0,g/w,b/h,e/h,0,j/h,0,0,1,0,x0,y0,0,1].join(',')+')';
+}
+
+const screenLayer=q('#loft-live-screens');
+function livePlane(id,points,kind,w=260,h=165){
+ const el=document.createElement('div');el.className='loft-live-plane '+kind;el.id=id;screenLayer.append(el);addPlane(el,points,w,h);return el;
+}
+// Real switch plate projected onto the right wall's brick courses.
+const wallPlate=livePlane('loft-wall-plate',portraitLayout?[[909,687],[913,707],[900,716],[896,696]]:[[1537,412],[1548,432],[1531,444],[1520,424]],'wall-switch-projection',100,160);
+wallPlate.innerHTML='<span class="wall-plate-face"><i class="switch-screw top"></i><span class="switch-slot"><i class="switch-toggle"></i></span><i class="switch-screw bottom"></i></span>';
+wallSwitch.addEventListener('pointerenter',()=>wallPlate.classList.add('active'));wallSwitch.addEventListener('pointerleave',()=>wallPlate.classList.remove('active'));wallSwitch.addEventListener('focus',()=>wallPlate.classList.add('active'));wallSwitch.addEventListener('blur',()=>wallPlate.classList.remove('active'));
+// Photographic originals mapped onto the actual paper / frame surfaces, not decorative floating images.
+function artPrint(id,desktop,mobile,file,kind='paper-print',fit='cover',w=320,h=240){
+ const el=livePlane(id,portraitLayout?mobile:desktop,kind,w,h);
+ const im=document.createElement('img');im.alt='';im.loading='eager';im.decoding='async';im.src=localAsset(file);im.style.objectFit=fit;el.append(im);return el;
+}
+// Paper corners measured from the actual easel (upper-left, upper-right, lower-right, lower-left).
+// Choose a landscape original for the larger sheet; the two upright studies occupy the two narrow sheets above it.
+artPrint('loft-easel-main',[[250,426],[322,482],[294,529],[221,476]],[[126,831],[190,872],[170,930],[103,896]],'loft-art-building.webp','paper-print drawing-print easel-main','contain',320,254);
+artPrint('loft-easel-top-left',[[283,402],[312,426],[293,456],[264,432]],[[144,794],[172,815],[160,852],[131,833]],'loft-art-sketch.webp','paper-print drawing-print easel-study','contain',180,230);
+artPrint('loft-easel-top-right',[[312,426],[343,452],[323,481],[293,456]],[[172,815],[200,836],[190,871],[160,852]],'loft-art-cornice.webp','paper-print drawing-print easel-study','contain',180,230);
+artPrint('loft-wall-art',[[87,527],[152,566],[125,635],[56,600]],[[0,1033],[44,1048],[43,1127],[0,1123]],'loft-art-portrait.webp','paper-print drawing-print','cover');
+artPrint('loft-wall-photo',[[48,642],[109,668],[87,733],[18,708]],[[0,1175],[30,1175],[30,1258],[0,1255]],'loft-print-dome.webp','paper-print photo-print','cover');
+artPrint('loft-photo-top',[[270,659],[307,665],[283,721],[248,716]],[[198,1127],[234,1133],[222,1196],[184,1191]],'loft-print-orange.webp','paper-print photo-print','cover');
+artPrint('loft-photo-back',[[228,730],[272,729],[269,742],[218,753]],[[170,1208],[216,1202],[213,1222],[169,1233]],'loft-print-city.webp','paper-print photo-print','cover');
+artPrint('loft-photo-front',[[217,746],[278,727],[289,766],[229,791]],[[168,1231],[222,1210],[239,1254],[181,1287]],'loft-print-waterfront.webp','paper-print photo-print','cover');
+artPrint('loft-desk-plan',[[777,241],[879,241],[878,299],[772,300]],[[451,484],[558,486],[558,554],[445,554]],'loft-actual-plan.webp','paper-print plan-print','fill');
+function universityBanner(id,desktop,mobile,logo,school,style){
+ const b=livePlane(id,portraitLayout?mobile:desktop,'campus-banner '+style,160,235);
+ b.innerHTML='<div class="banner-rod"></div><div class="banner-fabric"><img src="'+localAsset(logo)+'" alt=""><span>'+school+'</span><i></i></div>';return b;
+}
+universityBanner('loft-clemson-banner',[[604,18],[678,16],[690,116],[624,118]],[[414,66],[473,65],[476,174],[420,176]],'loft-clemson.webp','CLEMSON','clemson');
+universityBanner('loft-cofc-banner',[[980,22],[1054,23],[1046,118],[981,117]],[[486,65],[545,66],[539,176],[482,174]],'loft-cofc.webp','COLLEGE OF<br>CHARLESTON','charleston');
+const portfolioCover=livePlane('loft-portfolio-cover',portraitLayout?[[238,515],[290,501],[304,560],[252,576]]:[[572,239],[624,232],[628,283],[578,292]],'portfolio-cover',260,290);
+portfolioCover.innerHTML='<span>PORTFOLIO</span>';
+const rendering=livePlane('loft-render-plane',portraitLayout?[[441,384],[510,382],[510,447],[444,446]]:[[768,157],[831,154],[831,207],[771,208]],'arch-render');
+const renderImg=document.createElement('img');renderImg.alt='';renderImg.decoding='async';renderImg.loading='eager';rendering.append(renderImg);
+const renderPool=renders.filter(x=>x.kind==='Render').concat(renders.filter(x=>x.kind!=='Render').slice(0,6));let screenIndex=0;
+let pendingRender=false;function nextRender(){if(!renderPool.length||pendingRender)return;pendingRender=true;const href=renderPool[screenIndex++%renderPool.length].url,tmp=new Image();tmp.src=href;tmp.decode().then(()=>{renderImg.src=href;rendering.classList.add('has-frame')}).catch(()=>{}).finally(()=>{pendingRender=false})}
+nextRender();setInterval(()=>{if(stage.dataset.archScreen==='true'&&!document.hidden&&!q('dialog[open]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)nextRender()},1800);
+const plan=livePlane('loft-plan-plane',portraitLayout?[[512,382],[589,387],[587,447],[512,447]]:[[834,154],[906,159],[904,208],[834,207]],'arch-plan');
+plan.innerHTML='<img class="real-plan-screen" alt="" src="'+localAsset('loft-actual-plan.webp')+'">';
+const resumePlane=livePlane('loft-resume-plane',portraitLayout?[[633,419],[691,440],[677,478],[616,456]]:[[942,190],[994,206],[979,237],[929,220]],'resume-plane',240,164);
+resumePlane.innerHTML='<article class="screen-resume"><h3>RAYMOND GROSS</h3><small>TECHNICAL DESIGNER · GENSLER</small><div class="screen-resume-rule"></div><strong>EXPERIENCE</strong><i></i><i></i><i></i><i></i><strong>EDUCATION</strong><i></i><i></i></article>';
+const code1=livePlane('loft-code-plane',portraitLayout?[[838,738],[880,852],[832,884],[798,783]]:[[1443,388],[1501,482],[1464,516],[1411,428]],'code-plane',320,185);
+const code2=livePlane('loft-visual-plane',portraitLayout?[[878,874],[880,1004],[836,1023],[835,908]]:[[1507,503],[1529,613],[1484,636],[1470,537]],'visual-plane',320,185);
+const webWork=[{url:localAsset('studio-desk-version.webp'),title:'RAYMOND144 / WEB DESIGN'},{url:localAsset('studio-original-sketch.webp'),title:'RAYMOND144 / DESIGN SKETCH'}];
+const aiImages=[['loft-screen-ai-courtyard.webp','AI / COURTYARD HOUSE'],['loft-screen-ai-mountain.webp','AI / MOUNTAIN HOUSE'],['loft-screen-ai-urban.webp','AI / ADAPTIVE REUSE'],['loft-screen-ai-kitchen.webp','AI / INTERIOR KITCHEN']].map(([file,title])=>({url:localAsset(file),title}));
+const albumArt=approvedTracks.map(t=>({url:new URL(t.cover,document.baseURI).href,title:'OTHERSELF / '+t.title.toUpperCase()}));
+const aiWork=[aiImages[0],albumArt[0],aiImages[1],albumArt[1],aiImages[2],albumArt[2],aiImages[3]];
+function screenBrowser(el,pool){
+ el.innerHTML='<div class="screen-browser-chrome"><i></i><i></i><i></i><span></span></div><div class="screen-browser-viewport"><img alt="" decoding="async"></div>';
+ const img=el.querySelector('img'),title=el.querySelector('span');let ix=0,last=0;
+ const update=()=>{const item=pool[ix++%pool.length];const next=new Image();last=Date.now();next.onload=()=>{img.src=item.url;title.textContent=item.title;last=Date.now()};next.onerror=()=>{last=Date.now()};next.src=item.url;};update();
+ return ()=>{if(Date.now()-last>1700)update()};
+}
+const cycleWeb=screenBrowser(code1,webWork),cycleAI=screenBrowser(code2,aiWork);
+setInterval(()=>{if(stage.dataset.codeScreen==='true'&&!document.hidden&&!q('dialog[open]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cycleWeb();cycleAI()}},2700);
+
+function applyPlanes(){planes.forEach(projectPlane)}
+new ResizeObserver(applyPlanes).observe(stage);requestAnimationFrame(applyPlanes);
+// Bird silhouettes take independent paths behind the glass. The pane clipping
+// hides them as they pass behind brick piers.
+for(const poly of windows){
+ const b=document.createElement('div');b.className='loft-bird-window';b.style.clipPath='polygon('+poly.map(([x,y])=>x+'% '+y+'%').join(',')+')';
+ for(let i=0;i<4;i++){const bird=document.createElement('span');bird.className='loft-bird';bird.style.setProperty('--delay',(-i*3.1)+'s');bird.style.setProperty('--offset',(i*2.3)+'%');bird.style.setProperty('--size',(9+(i%3)*3)+'px');bird.innerHTML='<svg viewBox="0 0 32 14" xmlns="http://www.w3.org/2000/svg"><path class="bird-wing-a" d="M16 8Q9 0 1 3Q9 6 15 11Z"/><path class="bird-wing-b" d="M16 8Q23 0 31 3Q24 6 17 11Z"/><path d="M13 8Q16 6 19 8L16 12Z"/></svg>';b.append(bird)}
+ q('#loft-window-effects').append(b);
+}
+// A real walk cycle and work-pose atlas; every frame is drawn from a distinct
+// hand-illustrated pose, so the legs and arms alternate instead of sliding a cutout.
+const canvas=q('#loft-character'),ctx=canvas.getContext('2d'),shadowCanvas=q('#loft-cast-shadow'),shadowCtx=shadowCanvas.getContext('2d');
+const lightMaps={day:null,night:null};let currentNightMix=0,lightProfile={brightness:.97,contrast:1.12,saturation:.97,sepia:.1,warm:.10,shadow:.06,night:0};
+function readLightMap(image){try{const c=document.createElement('canvas');c.width=96;c.height=96;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0,96,96);return g.getImageData(0,0,96,96).data}catch{return null}}
+background.decode().then(()=>{lightMaps.day=readLightMap(background);relightAvatar()}).catch(()=>{});
+night.decode().then(()=>{lightMaps.night=readLightMap(night);relightAvatar()}).catch(()=>{});
+function sampleLight(map,x,y){if(!map)return {l:.43,w:.16};let r=0,g=0,b=0,count=0;const sx=Math.round(x*.95),sy=Math.round(y*.95);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const xx=Math.max(0,Math.min(95,sx+dx)),yy=Math.max(0,Math.min(95,sy+dy)),i=(yy*96+xx)*4;r+=map[i];g+=map[i+1];b+=map[i+2];count++}r/=count*255;g/=count*255;b/=count*255;return{l:.2126*r+.7152*g+.0722*b,w:r-b}}
+function relightAvatar(){
+ if(typeof position==='undefined')return;const x=position.x,y=position.y,a=sampleLight(lightMaps.day,x,y),b=sampleLight(lightMaps.night,x,y),m=currentNightMix;
+ const weather=root.dataset.weather,overcast=['cloudy','fog','rain','storm','snow'].includes(weather);
+ const nightFixtures=portraitLayout?[[45,31,17],[81,53,15],[15,55,17],[85,84,15]]:[[46,34,17],[84,54,22],[15,56,20],[74,34,18]];
+ const headY=y-(portraitLayout?9:13),nightKey=Math.max(...nightFixtures.map(([fx,fy,reach])=>Math.exp(-((x-fx)**2+(headY-fy)**2)/(reach*reach))));
+ const dayBrightness=clamp(.90+a.l*.20,.94,1.025)*(overcast?.96:1),nightBrightness=clamp(.66+b.l*.33+.08*nightKey,.73,.98);
+ const warm=0,shadow=0;
+ const profile={brightness:lerp(dayBrightness,nightBrightness,m),contrast:lerp(1.01,1.045,m),saturation:1,sepia:0,warm,shadow,night:m};
+ const changed=Object.keys(profile).some(k=>Math.abs(lightProfile[k]-profile[k])>.015);lightProfile=profile;
+ avatar.style.setProperty('--avatar-brightness',profile.brightness.toFixed(3));avatar.style.setProperty('--avatar-contrast',profile.contrast.toFixed(3));avatar.style.setProperty('--avatar-saturation',profile.saturation.toFixed(3));avatar.style.setProperty('--avatar-sepia',profile.sepia.toFixed(3));
+ // Windows are near rear wall. Project the silhouette away from the light,
+ // shortening and softening it under the night-time multi-directional fixtures.
+ avatar.style.setProperty('--cast-x',((x-50)*.20)+'%');avatar.style.setProperty('--cast-skew',((x-50)*.6)+'deg');avatar.style.setProperty('--cast-scale',(-lerp(.19,.105,m)).toFixed(3));avatar.style.setProperty('--cast-opacity',lerp(overcast?.16:.28,.23,m).toFixed(3));avatar.style.setProperty('--contact-opacity',lerp(.39,.46,m).toFixed(3));
+ if(changed){lastRendered='';renderCharacter(performance.now())}
+}
+
+const spriteImages={walk:new Image(),work:new Image()},nightSprites={},idleImages={day:new Image(),night:new Image()};
+let idleReady=false,displayNightMix=0,shadeTargetInitialized=false;
+idleImages.day.src=localAsset('loft-avatar-day.webp');idleImages.night.src=localAsset('loft-avatar-night.webp');
+Promise.all(Object.values(idleImages).map(im=>im.decode())).then(()=>{idleReady=true;lastRendered='';renderCharacter(performance.now())}).catch(()=>{});
+/* RGB profiles measured from the user's pixel-aligned day and night portraits.
+   Preserve the animated sprites' alpha and movement, with warmer key light and
+   cooler rim light rather than a uniform sepia overlay. */
+const portraitNightMatrices=[
+ [.8282,.1877,.0474,-.0781,-.2143,1.1039,.1517,-.0849,-.1625,.0682,1.0992,-.0861],
+ [.9999,-.3543,.4252,-.078,-.1176,.8592,.2663,-.0648,-.1268,.0693,.9919,-.0498],
+ [1.0656,-.8832,.9184,-.1149,.0429,.1573,.8454,-.0975,-.0315,-.4327,1.4462,-.0732]
+];
+function nightAtlas(image,frames){
+ const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);const p=g.getImageData(0,0,c.width,c.height),d=p.data;
+ for(const [sx,sy,sw,sh] of frames){
+  for(let xx=0;xx<sw;xx++){
+   const u=xx/Math.max(1,sw-1),t=u<.5?u*2:(u-.5)*2,first=portraitNightMatrices[u<.5?0:1],second=portraitNightMatrices[u<.5?1:2],k=first.map((v,i)=>v+(second[i]-v)*t);
+   for(let yy=0;yy<sh;yy++){const i=((sy+yy)*c.width+sx+xx)*4;if(d[i+3]<4)continue;const r=d[i],gg=d[i+1],b=d[i+2];d[i]=k[0]*r+k[1]*gg+k[2]*b+255*k[3];d[i+1]=k[4]*r+k[5]*gg+k[6]*b+255*k[7];d[i+2]=k[8]*r+k[9]*gg+k[10]*b+255*k[11];}
+  }
+ }
+ g.putImageData(p,0,0);return c;
+}
+
+let frameData=null,spritesReady=false,spriteMode='work',workPose=0,walkPhase=0,lastRendered='',transition=null;const spriteScale={walk:.885,work:.858};const walkCount=()=>frameData?.walk?.length||6;
+spriteImages.walk.src=localAsset('loft-walk.webp');spriteImages.work.src=localAsset('loft-work.webp');
+Promise.all([fetch(localAsset('loft-frames.json')).then(r=>r.json()),...Object.values(spriteImages).map(im=>im.decode())]).then(([data])=>{frameData=data;for(const mode of ['walk','work']){const heights=data[mode].map(x=>x[3]).sort((a,b)=>a-b);spriteScale[mode]=430/heights[Math.floor(heights.length/2)]}for(const mode of ['walk','work'])nightSprites[mode]=nightAtlas(spriteImages[mode],data[mode]);spritesReady=true;avatar.classList.add('atlas-ready');lastRendered='';renderCharacter(performance.now())}).catch(()=>{});
+const workPoses={professional:1,academic:1,render:2,resume:1,process:2,art:2,photo:3,code:4,music:5,contact:0,making:1,fitz:0,murphy:0};
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function ease(t){t=clamp(t);return t*t*(3-2*t)}
+function currentPose(){return {mode:spriteMode,index:spriteMode==='walk'?Math.floor(walkPhase)%walkCount():workPose}}
+function spriteState(mode,station=null){
+ const next=workPoses[station]||0;
+ if(mode!==spriteMode||(mode==='work'&&workPose!==next)){
+  transition=reducedMotion.matches?null:{from:currentPose(),start:performance.now(),duration:mode==='walk'?60:80};
+  spriteMode=mode;workPose=next;if(mode==='walk')walkPhase=0;lastRendered='';
+ }
+ renderCharacter(performance.now());
+}
+function drawPose(mode,index,alpha){
+ if(alpha<=.002)return;
+ const shade=clamp(displayNightMix);
+ if(mode==='work'&&index===0&&idleReady){
+  const dh=436,dw=dh*idleImages.day.naturalWidth/idleImages.day.naturalHeight,dx=190-dw/2,dy=442-dh;
+  if(shade<.998){ctx.globalAlpha=alpha*(1-shade);ctx.drawImage(idleImages.day,dx,dy,dw,dh)}
+  if(shade>.002){ctx.globalAlpha=alpha*shade;ctx.drawImage(idleImages.night,dx,dy,dw,dh)}
+  return;
+ }
+ const f=frameData[mode][index];if(!f)return;
+ const [sx,sy,sw,sh,anchorX=sw/2]=f;
+ // Stable shoulders/head anchor, consistent scale per atlas and grounded feet.
+ const k=spriteScale[mode],dw=sw*k,dh=sh*k;
+ if(shade<.998){ctx.globalAlpha=alpha*(1-shade);ctx.drawImage(spriteImages[mode],sx,sy,sw,sh,190-anchorX*k,442-dh,dw,dh)}
+ if(shade>.002&&nightSprites[mode]){ctx.globalAlpha=alpha*shade;ctx.drawImage(nightSprites[mode],sx,sy,sw,sh,190-anchorX*k,442-dh,dw,dh)}
+}
+function renderCharacter(t){
+ if(!spritesReady||!frameData||document.hidden)return;
+ const walk=spriteMode==='walk',index=walk?Math.floor(walkPhase)%walkCount():workPose,part=walk?walkPhase%1:0;
+ const tween=0; // distinct densely spaced poses avoid ghosted feet
+ const changed=transition?ease((t-transition.start)/transition.duration):1;
+ const blend=Math.round(tween*24)/24,fade=Math.round(changed*24)/24;
+ const signature=spriteMode+':'+index+':'+blend+':'+fade+':'+Math.round(displayNightMix*40);
+ if(signature===lastRendered&&!transition)return;lastRendered=signature;
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='lighter';
+ if(transition&&fade<1)drawPose(transition.from.mode,transition.from.index,1-fade);else transition=null;
+ drawPose(spriteMode,index,fade*(1-blend));if(walk&&blend>0)drawPose(spriteMode,(index+1)%walkCount(),fade*blend);
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ shadowCtx.clearRect(0,0,shadowCanvas.width,shadowCanvas.height);shadowCtx.drawImage(canvas,0,0);
+}
+function renderLoop(t){
+  const diff=currentNightMix-displayNightMix;
+  if(!shadeTargetInitialized&&spritesReady){displayNightMix=currentNightMix;shadeTargetInitialized=true;lastRendered=''}
+  else if(Math.abs(diff)>.001){displayNightMix+=diff*.10;if(Math.abs(diff)<.006)displayNightMix=currentNightMix;}
+  if(spriteMode==='walk'||transition||Math.abs(diff)>.001||!lastRendered)renderCharacter(t);requestAnimationFrame(renderLoop)
+}
+requestAnimationFrame(renderLoop);
+
+const center=portraitLayout?{x:49.5,y:62.8}:{x:50.0,y:72},hub=portraitLayout?{x:49.0,y:57.6}:{x:50,y:61};
+let welcomeShowing=false,welcomeTimer=0,petShowing=false,petTimer=0,chatPetId=null;const welcome=q('#loft-welcome'),petChat=q('#loft-pet-chat'),skip=q('#loft-skip');
+function hideGuides(){clearTimeout(guideTimer);scene.classList.remove('guide-on')}
+function showGuides(){clearTimeout(guideTimer);scene.classList.add('guide-on');guideTimer=setTimeout(hideGuides,7000)}
+function dismissWelcome(){if(!welcomeShowing)return;welcomeShowing=false;welcome.hidden=true;clearTimeout(welcomeTimer);try{sessionStorage.setItem('raymond144-welcomed-v1','1')}catch{}schedule()}
+function showWelcome(force=false){let seen=false;try{seen=sessionStorage.getItem('raymond144-welcomed-v1')==='1'}catch{}if(!force&&(seen||location.hash))return;welcomeShowing=true;welcome.hidden=false;q('#loft-invite').textContent=portraitLayout?'Tap anything around the room':'Click anything around the room';if(!reducedMotion.matches)welcomeTimer=setTimeout(dismissWelcome,18000)}
+function replayWelcome(){dismissPetChat();++visitSeq;queued=false;stop(false);clearSelection();clearTimeout(autoTimer);idleWorkStation=null;syncScreens();spriteState('work');paint(center.x,center.y);showWelcome(true)}
+function dismissPetChat(){if(!petShowing)return;petShowing=false;posePet(chatPetId,false);chatPetId=null;petChat.hidden=true;clearTimeout(petTimer);schedule()}
+function showPetChat(o){dismissPetChat();petShowing=true;chatPetId=o.id;posePet(o.id,true);petChat.hidden=false;q('#loft-pet-name').textContent=o.id==='fitz'?'MEET FITZ 🐾':'MEET MURPHY 🐾';q('#loft-pet-copy').textContent=o.id==='fitz'?'This is Fitz, my unofficial studio supervisor. He’s clearly claimed the best seat in the room.':'This is Murphy, my assistant in charge of studio morale. He’ll perk right up when someone stops by.';const safeTop=(petChat.offsetHeight+14)/stage.clientHeight*100;petChat.style.top=Math.max(position.y-avatarHeight(position.y)-1,safeTop)+'%';petTimer=setTimeout(dismissPetChat,15000)}
+q('#loft-pet-close').onclick=dismissPetChat;
+q('#loft-start').onclick=dismissWelcome;
+function avatarHeight(y){return portraitLayout?14.0+(y-50)*.065:21.5+(y-50)*.11;}
+let position={...center},activeStation=null,frame=0,autoTimer=0,visitSeq=0,queued=false,paused=reducedMotion.matches,job=0,direction=1;
+function paint(x,y,walking=false){
+ position={x,y};
+ avatar.style.left=x+'%';avatar.style.top=y+'%';avatar.style.setProperty('--avatar-height',avatarHeight(y)+'%');avatar.style.setProperty('--face',String(direction));avatar.classList.toggle('walking',walking);welcome.style.left=(portraitLayout?clamp(x,30,70):clamp(x+7,15,85))+'%';welcome.style.top=(y-avatarHeight(y)-1.3)+'%';petChat.style.left=clamp(x,portraitLayout?29:15,portraitLayout?71:85)+'%';petChat.style.top=(y-avatarHeight(y)-1.0)+'%';relightAvatar();
+}
+paint(center.x,center.y);
+function curveControl(a,b){
+ const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const distance=Math.hypot(b.x-a.x,b.y-a.y);
+ // For longer paths favor the free central floor. For short adjacent moves, take a
+ // mostly direct route instead of walking toward the hub and suddenly turning.
+ const bias=clamp(distance/50,.14,.53);
+ return{x:lerp(mid.x,hub.x,bias),y:lerp(mid.y,hub.y,bias)}
+}
+function route(o){
+ if(!o){q('#loft-path').classList.remove('active');return}
+ const p=q('#loft-route'),a=position,b={x:o.walk[0],y:o.walk[1]},c=curveControl(a,b);
+ p.setAttribute('d',`M ${a.x*10} ${a.y*5.625} Q ${c.x*10} ${c.y*5.625} ${b.x*10} ${b.y*5.625}`);
+ q('#loft-destination').style.left=b.x+'%';q('#loft-destination').style.top=b.y+'%';q('#loft-path').classList.add('active');
+}
+function stop(settle=true){if(frame)cancelAnimationFrame(frame);frame=0;avatar.classList.remove('walking');if(settle)spriteState('work',idleWorkStation);}
+function move(target,done){
+ stop(false);idleWorkStation=null;syncScreens();
+ if(paused||reducedMotion.matches){paint(target.x,target.y);done?.();return}
+ const a={...position},c=curveControl(a,target),b=target,sw=stage.clientWidth||1000,sh=stage.clientHeight||562;
+ const pts=[{x:a.x,y:a.y,length:0}];let total=0;
+ for(let i=1;i<=80;i++){const t=i/80,u=1-t,x=u*u*a.x+2*u*t*c.x+t*t*b.x,y=u*u*a.y+2*u*t*c.y+t*t*b.y,prev=pts[pts.length-1];total+=Math.hypot((x-prev.x)*sw/100,(y-prev.y)*sh/100);pts.push({x,y,length:total})}
+ if(total<4){paint(target.x,target.y);done?.();return}
+ if(Math.abs(b.x-a.x)>1)direction=b.x<a.x?-1:1;avatar.style.setProperty('--face',String(direction));
+ // Constant arc-length travel with a short smooth acceleration/deceleration.
+ // Gait phase comes from actual ground distance, not the wall-clock time.
+ const velocity=Math.max(95,sw*.158),duration=clamp(total/velocity*1000,520,4200);
+ const stride=Math.max(72,sh*.205),start=performance.now();let segment=1;
+ spriteState('walk');const phaseOrigin=walkPhase;
+ function distanceFraction(t){const edge=.12;if(t<edge)return(t*t/(2*edge))/(1-edge);if(t>1-edge){const r=1-t;return 1-(r*r/(2*edge))/(1-edge)}return(t-edge/2)/(1-edge)}
+ function tick(t){
+  const f=clamp((t-start)/duration),d=total*distanceFraction(f);
+  while(segment<pts.length-1&&pts[segment].length<d)segment++;
+  const p0=pts[segment-1],p1=pts[segment],local=clamp((d-p0.length)/(p1.length-p0.length||1));
+  walkPhase=phaseOrigin+d/stride*walkCount();paint(lerp(p0.x,p1.x,local),lerp(p0.y,p1.y,local),f<1);renderCharacter(t);
+  if(f<1)frame=requestAnimationFrame(tick);else{frame=0;paint(target.x,target.y,false);done?.()}
+ }
+ frame=requestAnimationFrame(tick);
+}
+function direct(key,from){if(['overview','atmosphere','photography','journal','process','tech','making'].includes(key))window.openStudioEditorial(key,from);else window.openDrawer(key,from)}
+function clearSelection(){if(activeStation){setHighlight(activeStation,false);activeStation=null}route(null);avatar.classList.remove('interacting');stage.dataset.entering='false';skip.hidden=true;currentHeading=null}
+function openArrival(o,from,seq){if(seq!==visitSeq)return;stop(false);status.textContent=o.working;paint(o.walk[0],o.walk[1]);route(null);idleWorkStation=o.id;spriteState('work',o.id);syncScreens();avatar.classList.add('interacting');skip.hidden=true;queued=false;currentHeading=null;stage.dataset.entering='false';if(o.id==='fitz'||o.id==='murphy'){clearSelection();showPetChat(o)}else{visitMark(o.id);direct(o.action,from);clearSelection();schedule()}}
+function visit(o,from){
+ dismissWelcome();dismissPetChat();
+ if(queued&&activeStation===o&&currentHeading){openArrival(o,from,currentHeading);return}
+ const seq=++visitSeq;queued=true;clearTimeout(autoTimer);clearSelection();activeStation=o;currentHeading=seq;setHighlight(o,true);route(o);stage.dataset.entering='true';stage.style.setProperty('--focus-x',o.at[0]+'%');stage.style.setProperty('--focus-y',o.at[1]+'%');skip.hidden=false;skip.onclick=()=>openArrival(o,from,seq);status.textContent='Heading to '+o.label.toLowerCase()+'…';
+ move({x:o.walk[0],y:o.walk[1]},()=>{if(seq!==visitSeq)return;status.textContent=o.working;route(null);idleWorkStation=o.id;spriteState('work',o.id);syncScreens();avatar.classList.add('interacting');setTimeout(()=>{if(seq!==visitSeq||!currentHeading)return;openArrival(o,from,seq)},paused?0:300)})
+}
+let order=['render','professional','art','code','photo','music','academic','process','resume'];
+function schedule(){clearTimeout(autoTimer);if(!paused&&!queued&&!welcomeShowing&&!petShowing)autoTimer=setTimeout(autoWalk,idleWorkStation?11000:4500)}
+function autoWalk(){if(paused||queued||welcomeShowing||petShowing||document.hidden||q('dialog[open]'))return schedule();const nextId=order[job++%order.length],o=stations.find(s=>s.id===nextId);if(!o){schedule();return;}clearSelection();status.textContent='Moving around the studio…';move({x:o.walk[0],y:o.walk[1]},()=>{status.textContent=o.working;idleWorkStation=o.id;spriteState('work',o.id);syncScreens();avatar.classList.add('interacting');schedule()})}
+scene.querySelectorAll('[data-loft-direct]').forEach(b=>b.onclick=()=>{hideGuides();dismissWelcome();dismissPetChat();++visitSeq;queued=false;stop();clearSelection();visitMark(b.dataset.loftDirect);direct(b.dataset.loftDirect,b);schedule()});
+function syncPause(){pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume avatar':'Pause avatar'}
+pause.onclick=()=>{paused=!paused;syncPause();clearTimeout(autoTimer);if(paused&&!queued){stop();spriteState('work',idleWorkStation);status.textContent='Avatar paused.'}else if(!paused)schedule()};syncPause();
+const zoom=q('#loft-zoom');zoom.onclick=()=>{const on=viewport.dataset.zoom!=='true';viewport.dataset.zoom=String(on);zoom.setAttribute('aria-pressed',String(on));zoom.textContent=on?'Fit room':'Zoom in';requestAnimationFrame(()=>{if(on)viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;else viewport.scrollLeft=0})};
+let drag=null,skipClick=false;
+viewport.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||viewport.dataset.zoom!=='true'||e.button!==0)return;drag={x:e.clientX,l:viewport.scrollLeft};skipClick=false});
+viewport.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6){skipClick=true;viewport.scrollLeft=drag.l-dx}});
+viewport.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>skipClick=false,100)});viewport.addEventListener('pointercancel',()=>{drag=null;skipClick=false});
+viewport.addEventListener('click',e=>{if(skipClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+function time(){
+ const d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600,weather=root.dataset.weather;
+ let mix=h<5.5?1:h<7.5?1-(h-5.5)/2:h<17.5?0:h<20?(h-17.5)/2.5:1;
+ if(typeof lightingOverride!=='undefined'&&lightingOverride)mix=lightingOverride==='night'?1:0;
+ mix=Math.min(1,Math.max(0,mix));const golden=Math.max(0,1-Math.abs(h-7.2)/1.4,1-Math.abs(h-17.8)/1.6)*(1-mix);
+ currentNightMix=mix;wallSwitch.dataset.night=String(mix>.5);wallPlate.dataset.night=String(mix>.5);wallSwitch.setAttribute('aria-pressed',String(mix>.5));wallSwitch.setAttribute('aria-label','Wall light switch — switch to '+(mix>.5?'daylight':'night mode'));wallSwitch.querySelector('.wall-switch-label').textContent=mix>.5?'Switch to day':'Switch to night';relightAvatar();stage.style.setProperty('--night-continuous',mix.toFixed(3));stage.style.setProperty('--golden-light',golden.toFixed(3));stage.dataset.ambient=mix>.75?'night':mix>.04?'twilight':'day';
+ q('#loft-time').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · '+(mix>.75?'Night':mix>.04?'Twilight':'Daylight')+(weather?' · '+weather.charAt(0).toUpperCase()+weather.slice(1):'');
+}
+time();setInterval(time,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+showWelcome();if(!location.hash){background.decode().then(showGuides).catch(showGuides)}schedule();
+})();
+
+</script>
 </body>
 </html>
