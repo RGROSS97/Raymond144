@@ -1513,6 +1513,15 @@ html[data-studio-layout=portrait] #drawer[data-resume-folder=true]{width:100%;ma
 @media(prefers-reduced-motion:reduce){#loft-club-lights *{animation:none!important}#loft-club-dim,#loft-club-lights{transition:none}}
 </style>
 <style id="loft-final-hit-targets">#loft-pins{z-index:12}.loft-tag.active{pointer-events:none} .loft-tag small{display:none}</style>
+
+<style id="loft-touch-responsiveness">
+#loft-experience button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#loft-experience[data-layout=portrait] .loft-pin,#loft-experience[data-layout=portrait]:not(.guide-on) .loft-pin,#loft-experience[data-layout=portrait].guide-on .loft-pin{min-width:44px;min-height:44px;transition:none;touch-action:manipulation}
+#loft-experience[data-layout=portrait]:not(.guide-on) .loft-pin.active{opacity:1}
+#loft-experience[data-layout=portrait] .loft-hotspot,#loft-experience[data-layout=portrait] .loft-pin,#loft-experience[data-layout=portrait] .loft-list button{-webkit-touch-callout:none;user-select:none}
+#loft-experience[data-layout=portrait] .loft-pin span{transition:none}
+@media(pointer:coarse){#loft-experience .loft-pin{min-width:44px;min-height:44px;touch-action:manipulation}.loft-tag.active{pointer-events:none}}
+</style>
 </head>
 <body>
 <main class="frame" aria-label="Raymond Gross's studio">
@@ -2296,22 +2305,38 @@ function setHighlight(o,v){
 }
 function enterHighlight(o){clearTimeout(o.leaveTimer);setHighlight(o,true)}
 function leaveHighlight(o){clearTimeout(o.leaveTimer);o.leaveTimer=setTimeout(()=>{if(activeStation!==o&&!o.hold)setHighlight(o,false)},115)}
-function actionFor(o,from){hideGuides();dismissPetChat();if(o.id==='contact'){dismissWelcome();direct(o.action,from)}else visit(o,from)}
+
+// Tap-up activation on touch screens. Preserve keyboard/mouse clicks, and ignore
+// drags, scroll cancellations, and the synthetic click that follows a handled tap.
+let consumedTouch=null;
+const mobileInteraction=()=>portraitLayout||matchMedia('(pointer:coarse)').matches;
+document.addEventListener('pointerdown',()=>{consumedTouch=null},true);
+document.addEventListener('click',e=>{if(!consumedTouch||e.detail===0)return;const recent=performance.now()-consumedTouch.time<750;const near=Math.hypot(e.clientX-consumedTouch.x,e.clientY-consumedTouch.y)<28;if(recent&&near){consumedTouch=null;e.preventDefault();e.stopImmediatePropagation()}},true);
+function bindStationTap(control,activate){
+ let touch=null;
+ control.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;touch={id:e.pointerId,x:e.clientX,y:e.clientY};try{control.setPointerCapture(e.pointerId)}catch{}});
+ control.addEventListener('pointermove',e=>{if(touch?.id===e.pointerId&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>12)touch=null});
+ control.addEventListener('pointercancel',()=>{touch=null});
+ control.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!touch||touch.id!==e.pointerId)return;const valid=Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<=12;touch=null;if(!valid)return;consumedTouch={time:performance.now(),x:e.clientX,y:e.clientY};if(e.cancelable)e.preventDefault();e.stopPropagation();activate(true)});
+ control.addEventListener('click',e=>{if(consumedTouch&&e.detail!==0&&performance.now()-consumedTouch.time<750&&Math.hypot(e.clientX-consumedTouch.x,e.clientY-consumedTouch.y)<28){consumedTouch=null;e.preventDefault();return}activate(e.pointerType==='touch'||mobileInteraction())});
+}
+function actionFor(o,from,immediate=mobileInteraction()){hideGuides();dismissPetChat();if(o.id==='contact'){dismissWelcome();direct(o.action,from)}else visit(o,from,immediate)}
+
 for(const o of stations){
  const points=o.points.map(([x,y])=>x+'% '+y+'%').join(',');
  const highlight=document.createElement('div');highlight.className='loft-highlight';highlight.dataset.station=o.id;highlight.style.clipPath='polygon('+points+')';highlight.style.transformOrigin=o.at[0]+'% '+o.at[1]+'%';highLayer.append(highlight);o.highlight=highlight;
  const outline=document.createElementNS('http://www.w3.org/2000/svg','polygon');outline.setAttribute('points',o.points.map(p=>p.join(',')).join(' '));outline.setAttribute('class','loft-object-outline');outline.setAttribute('vector-effect','non-scaling-stroke');if(!petLayers.has(o.id))outlineSVG.append(outline);o.outline=outline;
  const b=document.createElement('button');b.type='button';b.className='loft-hotspot';b.dataset.station=o.id;b.style.clipPath='polygon('+points+')';b.setAttribute('aria-label',o.label);hitLayer.append(b);
  const l=document.createElement('div');l.className='loft-tag';l.style.left=o.at[0]+'%';l.style.top=o.at[1]+'%';l.innerHTML='<strong></strong><small> Open</small>';l.querySelector('strong').textContent=o.label;labelLayer.append(l);o.tag=l;
- b.addEventListener('pointerenter',()=>enterHighlight(o));b.addEventListener('pointerleave',()=>leaveHighlight(o));b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))enterHighlight(o)});b.addEventListener('blur',()=>leaveHighlight(o));b.onclick=()=>actionFor(o,b);if(o.id==='contact'){b.hidden=true;l.hidden=true;}
+ b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')enterHighlight(o)});b.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')leaveHighlight(o)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))enterHighlight(o)});b.addEventListener('blur',()=>leaveHighlight(o));bindStationTap(b,immediate=>actionFor(o,b,immediate));if(o.id==='contact'){b.hidden=true;l.hidden=true;}
  l.addEventListener('pointerenter',()=>enterHighlight(o));l.addEventListener('pointerleave',()=>leaveHighlight(o));l.onclick=()=>actionFor(o,b);
  if(primaryPins.has(o.id)){
   const pin=document.createElement('button');pin.type='button';pin.className='loft-pin';pin.setAttribute('aria-label','Explore '+o.label);pin.dataset.station=o.id;pin.innerHTML='<i></i><span></span>';pin.querySelector('span').textContent=shortLabels[o.id]||o.label;
   const desktopPins={professional:[36.3,28.0],academic:[31.1,31.4],render:[50,19.2],resume:[57.4,28.8],process:[47.5,34.6],art:[16.4,49.8],photo:[15.4,66.4],code:[87,47.9],music:[90,61.2],fitz:[76.3,31.4],murphy:[69.8,44.1]};const pos=portraitLayout?(o.pin||o.at):(desktopPins[o.id]||o.at);
   pin.style.left=pos[0]+'%';pin.style.top=pos[1]+'%';pins.append(pin);o.pinEl=pin;
-  pin.onpointerenter=()=>enterHighlight(o);pin.onpointerleave=()=>leaveHighlight(o);pin.onfocus=()=>{if(pin.matches(':focus-visible'))enterHighlight(o)};pin.onblur=()=>leaveHighlight(o);pin.onclick=()=>actionFor(o,pin);
+  pin.onpointerenter=e=>{if(e.pointerType!=='touch')enterHighlight(o)};pin.onpointerleave=e=>{if(e.pointerType!=='touch')leaveHighlight(o)};pin.onfocus=()=>{if(pin.matches(':focus-visible'))enterHighlight(o)};pin.onblur=()=>leaveHighlight(o);bindStationTap(pin,immediate=>actionFor(o,pin,immediate));
  }
- for(const name of ['#loft-menu-items','#loft-mobile-items']){const li=document.createElement('button');li.type='button';li.textContent=o.label;li.dataset.shortcut=o.id;li.onclick=()=>{closeMenu();actionFor(o,li.closest('#loft-menu')?menuToggle:li)};q(name).append(li)}
+ for(const name of ['#loft-menu-items','#loft-mobile-items']){const li=document.createElement('button');li.type='button';li.textContent=o.label;li.dataset.shortcut=o.id;bindStationTap(li,immediate=>{closeMenu();actionFor(o,li.closest('#loft-menu')?menuToggle:li,immediate)});q(name).append(li)}
 }
 // About / quick links in the menu, without additional hotspots in the room.
 const aboutButton=document.createElement('button');aboutButton.type='button';aboutButton.dataset.shortcut='about';aboutButton.textContent='About Raymond';aboutButton.onclick=()=>{closeMenu();dismissWelcome();dismissPetChat();direct('about',menuToggle)};q('#loft-menu-items').append(aboutButton);const menuItems=q('#loft-menu-items'),menuButtons=[...menuItems.querySelectorAll('button')];for(const [heading,ids] of [['Professional work',['resume','professional','academic','render','process']],['Creative studio',['art','photo','code','music']],['Around the studio',['fitz','murphy','about','contact']]]){const label=document.createElement('div');label.className='loft-menu-group';label.textContent=heading;menuItems.append(label);for(const k of ids){const b=menuButtons.find(x=>x.dataset.shortcut===k);if(b)menuItems.append(b)}}
@@ -2407,7 +2432,7 @@ for(const poly of windows){
 // A real walk cycle and work-pose atlas; every frame is drawn from a distinct
 // hand-illustrated pose, so the legs and arms alternate instead of sliding a cutout.
 const canvas=q('#loft-character'),ctx=canvas.getContext('2d'),shadowCanvas=q('#loft-cast-shadow'),shadowCtx=shadowCanvas.getContext('2d');
-const lightMaps={day:null,night:null};let currentNightMix=0,lightProfile={brightness:.97,contrast:1.12,saturation:.97,sepia:.1,warm:.10,shadow:.06,night:0};
+const lightMaps={day:null,night:null};let currentNightMix=0,lightProfile={brightness:1.07,contrast:1.03,saturation:.97,sepia:.1,warm:.10,shadow:.06,night:0};
 function readLightMap(image){try{const c=document.createElement('canvas');c.width=96;c.height=96;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0,96,96);return g.getImageData(0,0,96,96).data}catch{return null}}
 background.decode().then(()=>{lightMaps.day=readLightMap(background);relightAvatar()}).catch(()=>{});
 night.decode().then(()=>{lightMaps.night=readLightMap(night);relightAvatar()}).catch(()=>{});
@@ -2417,9 +2442,9 @@ function relightAvatar(){
  const weather=root.dataset.weather,overcast=['cloudy','fog','rain','storm','snow'].includes(weather);
  const nightFixtures=portraitLayout?[[45,31,17],[81,53,15],[15,55,17],[85,84,15]]:[[46,34,17],[84,54,22],[15,56,20],[74,34,18]];
  const headY=y-(portraitLayout?9:13),nightKey=Math.max(...nightFixtures.map(([fx,fy,reach])=>Math.exp(-((x-fx)**2+(headY-fy)**2)/(reach*reach))));
- const dayBrightness=clamp(.90+a.l*.20,.94,1.025)*(overcast?.96:1),nightBrightness=clamp(.66+b.l*.33+.08*nightKey,.73,.98);
+ const dayBrightness=clamp(1.01+a.l*.20,1.05,1.14)*(overcast?.97:1),nightBrightness=clamp(.98+b.l*.24+.075*nightKey,1.025,1.16);
  const warm=0,shadow=0;
- const profile={brightness:lerp(dayBrightness,nightBrightness,m),contrast:lerp(1.01,1.045,m),saturation:1,sepia:0,warm,shadow,night:m};
+ const profile={brightness:lerp(dayBrightness,nightBrightness,m),contrast:lerp(1.015,1.025,m),saturation:1,sepia:0,warm,shadow,night:m};
  const changed=Object.keys(profile).some(k=>Math.abs(lightProfile[k]-profile[k])>.015);lightProfile=profile;
  avatar.style.setProperty('--avatar-brightness',profile.brightness.toFixed(3));avatar.style.setProperty('--avatar-contrast',profile.contrast.toFixed(3));avatar.style.setProperty('--avatar-saturation',profile.saturation.toFixed(3));avatar.style.setProperty('--avatar-sepia',profile.sepia.toFixed(3));
  // Windows are near rear wall. Project the silhouette away from the light,
@@ -2563,8 +2588,10 @@ function move(target,done){
 function direct(key,from){if(['overview','atmosphere','photography','journal','process','tech','making','artwork','visualization'].includes(key))window.openStudioEditorial(key,from);else window.openDrawer(key,from)}
 function clearSelection(){if(activeStation){setHighlight(activeStation,false);activeStation=null}route(null);avatar.classList.remove('interacting');stage.dataset.entering='false';skip.hidden=true;currentHeading=null}
 function openArrival(o,from,seq){if(seq!==visitSeq)return;stop(false);status.textContent=o.working;paint(o.walk[0],o.walk[1]);route(null);idleWorkStation=o.id;spriteState('work',o.id);syncScreens();avatar.classList.add('interacting');skip.hidden=true;queued=false;currentHeading=null;stage.dataset.entering='false';if(o.id==='fitz'||o.id==='murphy'){clearSelection();showPetChat(o)}else{visitMark(o.id);try{direct(o.action,from)}finally{clearSelection();schedule()}}}
-function visit(o,from){
+function visit(o,from,immediate=mobileInteraction()){
  stopDance(false);dismissWelcome();dismissPetChat();
+ // On mobile, open the section on the first tap; the avatar resumes its idle movement afterward.
+ if(immediate){const seq=++visitSeq;queued=false;clearTimeout(autoTimer);clearSelection();openArrival(o,from,seq);return}
  if(queued&&activeStation===o&&currentHeading){openArrival(o,from,currentHeading);return}
  const seq=++visitSeq;queued=true;clearTimeout(autoTimer);clearSelection();activeStation=o;currentHeading=seq;setHighlight(o,true);route(o);stage.dataset.entering='true';stage.style.setProperty('--focus-x',o.at[0]+'%');stage.style.setProperty('--focus-y',o.at[1]+'%');skip.hidden=false;skip.onclick=()=>openArrival(o,from,seq);status.textContent='Heading to '+o.label.toLowerCase()+'…';
  move({x:o.walk[0],y:o.walk[1]},()=>{if(seq!==visitSeq)return;status.textContent=o.working;route(null);idleWorkStation=o.id;spriteState('work',o.id);syncScreens();avatar.classList.add('interacting');setTimeout(()=>{if(seq!==visitSeq||!currentHeading)return;openArrival(o,from,seq)},paused?0:300)})
